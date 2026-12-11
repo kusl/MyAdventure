@@ -123,11 +123,11 @@ All MIT, Apache-2.0 or BSD. No package whose use depends on payment of any kind,
 
 | | |
 |---|---|
-| UI | Avalonia 12.2.0 |
+| UI | Avalonia 12.2.1 |
 | MVVM | CommunityToolkit.Mvvm 8.4.2 |
-| Data | EF Core SQLite 11.0.0 |
+| Data | EF Core SQLite 11.0.1 |
 | Telemetry | OpenTelemetry 1.21.0 |
-| Tests | xunit.v3 4.0.3, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet.MTP 10.1.1 |
+| Tests | xunit.v3 4.0.4, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet.MTP 10.1.1 |
 
 ## License
 
