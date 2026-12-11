@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Fri Dec 11 05:02:21 PM EST 2026
+Generated: Fri Dec 11 05:05:17 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyAdventure
 ===============================================================================
 
@@ -237,7 +237,8 @@ DIRECTORY STRUCTURE:
 │               ├── 064.txt
 │               ├── 065.txt
 │               ├── 066.txt
-│               └── 067.txt
+│               ├── 067.txt
+│               └── 068.txt
 ├── export.sh
 ├── global.json
 ├── setup.sh
@@ -865,7 +866,7 @@ SIZE: 2.50 KB
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
-    <DotNetVersion>11.0.0</DotNetVersion>
+    <DotNetVersion>11.0.1</DotNetVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
   </PropertyGroup>
 
