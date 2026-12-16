@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Wed Dec 16 01:37:32 PM EST 2026
+Generated: Wed Dec 16 01:38:07 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyAdventure
 ===============================================================================
 
@@ -871,7 +871,7 @@ SIZE: 2.50 KB
 
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <DotNetVersion>11.0.1</DotNetVersion>
-    <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
+    <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia - MIT">
