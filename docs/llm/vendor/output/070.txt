@@ -1,4 +1,4 @@
-kushal@fedora:~/src/dotnet/MyAdventure$ cd /home/kushal/src/dotnet/MyAdventure; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated; time dotnet list package --outdated --framework net11.0 --highest-minor; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
+kushal@fedora:~/src/dotnet/MyAdventure$ cd /home/kushal/src/dotnet/MyAdventure; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
 
 Skipping NuGet package signature verification.
 Updated advertising manifest microsoft.net.workloads.
@@ -77,108 +77,108 @@ Garbage collecting for SDK feature band(s) 10.0.100 11.0.100...
 
 Successfully updated workload(s): android.
 
-Build started 12/16/2026 1:34:58 PM.
+Build started 12/16/2026 1:37:01 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
-Build started 12/16/2026 1:34:58 PM.
+Time Elapsed 00:00:00.18
+Build started 12/16/2026 1:37:02 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.01
-Build started 12/16/2026 1:34:58 PM.
+Build started 12/16/2026 1:37:02 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.07
-Build started 12/16/2026 1:34:58 PM.
+Build started 12/16/2026 1:37:02 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.03
-Build started 12/16/2026 1:34:58 PM.
+Time Elapsed 00:00:00.04
+Build started 12/16/2026 1:37:02 PM.
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.07
+Build started 12/16/2026 1:37:02 PM.
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.04
+Build started 12/16/2026 1:37:02 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.06
-Build started 12/16/2026 1:34:58 PM.
+Build started 12/16/2026 1:37:02 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.03
-Build started 12/16/2026 1:34:58 PM.
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.06
-Build started 12/16/2026 1:34:59 PM.
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.08
+Time Elapsed 00:00:00.09
 Installing workloads: 
 
 
-real	0m1.591s
-user	0m1.284s
-sys	0m0.260s
+real	0m1.719s
+user	0m1.421s
+sys	0m0.270s
 
-Build succeeded in 1.0s
+Build succeeded in 0.4s
 
-real	0m1.200s
-user	0m0.176s
-sys	0m0.028s
-Restore complete (1.7s)
-
-Build succeeded in 1.7s
-
-real	0m1.840s
-user	0m0.225s
-sys	0m0.043s
-Restore complete (0.2s)
-  MyAdventure.Core net11.0 succeeded (2.1s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
-  MyAdventure.Infrastructure net11.0 succeeded (0.5s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
-  MyAdventure.Core.Tests net11.0 succeeded (0.9s) → tests/MyAdventure.Core.Tests/bin/Debug/net11.0/MyAdventure.Core.Tests.dll
-  MyAdventure.Integration.Tests net11.0 succeeded (0.5s) → tests/MyAdventure.Integration.Tests/bin/Debug/net11.0/MyAdventure.Integration.Tests.dll
-  MyAdventure.Shared net11.0 succeeded (1.6s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
-  MyAdventure.UI.Tests net11.0 succeeded (0.7s) → tests/MyAdventure.UI.Tests/bin/Debug/net11.0/MyAdventure.UI.Tests.dll
-  MyAdventure.Desktop net11.0 succeeded (0.7s) → src/MyAdventure.Desktop/bin/Debug/net11.0/MyAdventure.Desktop.dll
-  MyAdventure.Core net11.0 succeeded (0.1s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
-  MyAdventure.Infrastructure net11.0 succeeded (0.0s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
-  MyAdventure.Shared net11.0 succeeded (0.1s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
-  MyAdventure.Android net11.0-android succeeded (17.0s) → src/MyAdventure.Android/bin/Debug/net11.0-android/MyAdventure.Android.dll
-
-Build succeeded in 21.8s
-
-real	0m21.906s
-user	0m0.555s
-sys	0m0.074s
-  /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj                 Restore (0.5s)
-Unable to run this project because multiple devices are available. Please specify which device to use by passing the --device argument with one of the following values:
-
-real	0m1.838s
-user	0m1.831s
-sys	0m0.269s
+real	0m0.564s
+user	0m0.106s
+sys	0m0.033s
 Restore complete (0.1s)
 
 Build succeeded in 0.1s
+
+real	0m0.244s
+user	0m0.095s
+sys	0m0.036s
+Restore complete (0.1s)
+  MyAdventure.Core net11.0 succeeded (0.3s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
+  MyAdventure.Infrastructure net11.0 succeeded (0.3s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
+  MyAdventure.Integration.Tests net11.0 succeeded (0.3s) → tests/MyAdventure.Integration.Tests/bin/Debug/net11.0/MyAdventure.Integration.Tests.dll
+  MyAdventure.Core.Tests net11.0 succeeded (0.6s) → tests/MyAdventure.Core.Tests/bin/Debug/net11.0/MyAdventure.Core.Tests.dll
+  MyAdventure.Shared net11.0 succeeded (1.0s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
+  MyAdventure.Desktop net11.0 succeeded (0.2s) → src/MyAdventure.Desktop/bin/Debug/net11.0/MyAdventure.Desktop.dll
+  MyAdventure.UI.Tests net11.0 succeeded (0.3s) → tests/MyAdventure.UI.Tests/bin/Debug/net11.0/MyAdventure.UI.Tests.dll
+  MyAdventure.Core net11.0 succeeded (0.0s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
+  MyAdventure.Infrastructure net11.0 succeeded (0.0s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
+  MyAdventure.Shared net11.0 succeeded (0.0s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
+  MyAdventure.Android net11.0-android succeeded (14.1s) → src/MyAdventure.Android/bin/Debug/net11.0-android/MyAdventure.Android.dll
+
+Build succeeded in 16.1s
+
+real	0m16.273s
+user	0m0.442s
+sys	0m0.080s
+  /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj                 Restore (0.4s)
+Unable to run this project because multiple devices are available. Please specify which device to use by passing the --device argument with one of the following values:
+
+real	0m1.661s
+user	0m1.749s
+sys	0m0.255s
+Restore complete (0.1s)
+
+Build succeeded in 0.2s
 Project 'MyAdventure.Android' has the following package references
    [net11.0-android]: 
    Top-level Package                    Requested    Resolved
@@ -248,9 +248,9 @@ Project 'MyAdventure.UI.Tests' has the following package references
 
 (A) : Auto-referenced package.
 
-real	0m1.538s
-user	0m1.213s
-sys	0m0.385s
+real	0m1.459s
+user	0m1.144s
+sys	0m0.389s
 Restore complete (0.1s)
 
 Build succeeded in 0.2s
@@ -274,40 +274,13 @@ The given project `MyAdventure.Core.Tests` has no updates given the current sour
 The given project `MyAdventure.Integration.Tests` has no updates given the current sources.
 The given project `MyAdventure.UI.Tests` has no updates given the current sources.
 
-real	0m1.866s
-user	0m1.569s
-sys	0m0.396s
-Restore complete (0.1s)
+real	0m1.927s
+user	0m1.676s
+sys	0m0.385s
 
-Build succeeded in 0.1s
-
-The following sources were used:
-   https://api.nuget.org/v3/index.json
-
-The specified TargetFramework 'net11.0' is not found in the project '/home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj'.
-
-The given project `MyAdventure.Core` has no updates given the current sources.
-The given project `MyAdventure.Desktop` has no updates given the current sources.
-Project `MyAdventure.Infrastructure` has the following updates to its packages
-   [net11.0]: 
-   Top-level Package                                   Requested   Resolved   Latest
-   > OpenTelemetry                                     1.21.0      1.21.0     1.22.0
-   > OpenTelemetry.Exporter.Console                    1.21.0      1.21.0     1.22.0
-   > OpenTelemetry.Exporter.OpenTelemetryProtocol      1.21.0      1.21.0     1.22.0
-   > OpenTelemetry.Extensions.Hosting                  1.21.0      1.21.0     1.22.0
-
-The given project `MyAdventure.Shared` has no updates given the current sources.
-The given project `MyAdventure.Core.Tests` has no updates given the current sources.
-The given project `MyAdventure.Integration.Tests` has no updates given the current sources.
-The given project `MyAdventure.UI.Tests` has no updates given the current sources.
-
-real	0m1.775s
-user	0m1.573s
-sys	0m0.369s
-
-real	0m7.042s
-user	0m14.570s
-sys	0m1.009s
+real	0m7.252s
+user	0m15.407s
+sys	0m1.077s
 ==============================================
   Generating Clean Project Export
 ==============================================
@@ -434,9 +407,9 @@ Processed: tests/MyAdventure.UI.Tests/Ui.cs
 
 Export Complete: docs/llm/dump.txt
 
-real	0m1.276s
-user	0m0.708s
-sys	0m0.802s
+real	0m1.254s
+user	0m0.691s
+sys	0m0.806s
 .NET SDK:
  Version:           11.0.100
  Commit:            297acf930f
@@ -489,11 +462,11 @@ Learn more:
 Download .NET:
   https://aka.ms/dotnet/download
 
-real	0m0.028s
-user	0m0.013s
-sys	0m0.006s
+real	0m0.019s
+user	0m0.011s
+sys	0m0.009s
 Updating and loading repositories:
-Last metadata expiration check: 0:16:06 ago on 2026-12-16 18:19:34.
+Last metadata expiration check: 0:18:00 ago on 2026-12-16 18:19:34.
 Repositories loaded.
 Installed packages
 Name            : dotnet-sdk-11.0
@@ -520,11 +493,11 @@ Description     : The .NET SDK is a collection of command line applications to
                 : applications and micro-services.
 Vendor          : Fedora Project
 
-real	0m0.742s
-user	0m0.537s
-sys	0m0.247s
+real	0m0.759s
+user	0m0.527s
+sys	0m0.275s
 Updating and loading repositories:
-Last metadata expiration check: 0:16:06 ago on 2026-12-16 18:19:34.
+Last metadata expiration check: 0:18:00 ago on 2026-12-16 18:19:34.
 Repositories loaded.
 Matched fields: name
  dotnet-sdk-10.0.x86_64	.NET 10.0 Software Development Kit
@@ -536,7 +509,7 @@ Matched fields: name
  dotnet-sdk-dbg-10.0.x86_64	Managed debug symbols for the .NET 10.0 Software Development Kit
  dotnet-sdk-dbg-11.0.x86_64	Managed debug symbols for the .NET 11.0 Software Development Kit
 
-real	0m0.725s
-user	0m0.555s
-sys	0m0.221s
+real	0m0.768s
+user	0m0.553s
+sys	0m0.270s
 kushal@fedora:~/src/dotnet/MyAdventure$ 
