@@ -152,7 +152,7 @@ public sealed partial class BusinessViewModel(
         CanAfford = cash >= model.NextCost;
         CanAffordManager = !model.HasManager && cash >= managerCost;
 
-        CycleTimeText = FormatTime(model.CycleTimeSeconds);
+        CycleTimeText = NumberFormatter.FormatDuration(model.CycleTimeSeconds);
         RevenuePerSecondText = IsOwned ? $"${NumberFormatter.Format(model.RevenuePerSecond * earningsBonus)}/s" : "—";
 
         AffordableCount = model.AffordableCount(cash);
@@ -205,12 +205,4 @@ public sealed partial class BusinessViewModel(
         feedback.Play(FeedbackCue.Denied);
         toasts.Show(message);
     }
-
-    private static string FormatTime(double seconds) => seconds switch
-    {
-        < 1 => $"{seconds * 1000:F0}ms",
-        < 60 => $"{seconds:F1}s",
-        < 3600 => $"{seconds / 60:F1}m",
-        _ => $"{seconds / 3600:F1}h",
-    };
 }

@@ -16,9 +16,11 @@ public static class GameServiceCollectionExtensions
             services.TryAddSingleton(TimeProvider.System);
             services.TryAddSingleton<ISoundPlayer, SilentSoundPlayer>();
             services.TryAddSingleton<IHapticPlayer, NoHaptics>();
+            services.TryAddSingleton<IKeepAwake, NoKeepAwake>();
             services.AddSingleton<IFeedbackService, FeedbackService>();
             services.AddSingleton<ToastService>();
             services.AddSingleton<GameEngine>();
+            services.AddSingleton<AutoPlayer>();
             services.AddSingleton<GameViewModel>();
             return services;
         }

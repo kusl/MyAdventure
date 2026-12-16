@@ -49,6 +49,20 @@ Start with $5, buy businesses, hire managers, prestige for angels.
 
 Revenue milestones: ×2 at 25–400, ×4 at 500–900, ×5 at 1000. Speed milestones: ×2 at 25–400. Tuning lives in `GameBalance.cs`; `tests/MyAdventure.Core.Tests/Balance` plays the real engine with a bot and pins pacing.
 
+### Auto play
+
+🤖 **AUTO** in the bottom bar plays for you until you turn it off. Every 250 ms it:
+
+1. Prestiges when the angels it would gain at least double income (`AutoPlayStrategy.DefaultPrestigeIncomeMultiplier`).
+2. Otherwise picks the purchase with the lowest *wait + payback* time: the next unit, the next revenue, speed or cross-business milestone, or a manager. If it can't afford that yet it saves for it instead of buying something worse.
+3. Presses ▶ RUN on every idle business.
+
+The line under the buttons shows the current goal and when it will be affordable. Manual play keeps working while auto is on. Only milestones, managers and prestiges make sound or vibrate.
+
+Auto plays while the app is open. On Android the screen stays on while auto is on; on desktop the system is kept from sleeping (`SetThreadExecutionState` on Windows, `caffeinate` on macOS, `systemd-inhibit` on Linux when present). No background service runs, so no notification permission is needed; managers keep earning while the app is closed through offline earnings. Auto is off at every launch.
+
+The balance tests drive the same `AutoPlayStrategy`, so the pacing they pin is the pacing auto play gets.
+
 ### Feedback
 
 Every button gives feedback:
@@ -71,10 +85,12 @@ Prerequisites: .NET 11 SDK (`global.json` pins `11.0.100`, rolls forward to newe
 
 ```bash
 dotnet build
-dotnet test
+dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"
 dotnet run --project src/MyAdventure.Desktop
 dotnet publish src/MyAdventure.Android -c Release -o publish/android
 ```
+
+`--test-modules` runs the built test assemblies, exactly as CI does. Plain `dotnet test` on the solution also works, except on SDKs whose device selection still covers non-test projects: with more than one Android device or emulator attached they stop at the Android head with "Unable to run this project because multiple devices are available" before any test runs.
 
 Install `com.myadventure.app-Signed.apk`. Signing: [docs/KEYSTORE.md](docs/KEYSTORE.md).
 
@@ -82,11 +98,11 @@ Install `com.myadventure.app-Signed.apk`. Signing: [docs/KEYSTORE.md](docs/KEYST
 
 ```
 src/
-  MyAdventure.Core            engine, BigDouble, balance, save codec (no UI, no IO)
+  MyAdventure.Core            engine, auto play, BigDouble, balance, save codec (no UI, no IO)
   MyAdventure.Infrastructure  EF Core SQLite, schema upgrades, OpenTelemetry, Sentry
   MyAdventure.Shared          App, MainView, view models, feedback, lifecycle
-  MyAdventure.Desktop         Program, DesktopApp, desktop sound player
-  MyAdventure.Android         AndroidApp, MainActivity, SoundPool and Vibrator players
+  MyAdventure.Desktop         Program, DesktopApp, sound player, sleep inhibitor
+  MyAdventure.Android         AndroidApp, MainActivity, SoundPool and Vibrator players, keep-screen-on
 tests/
   Common                      shared fakes (time, repositories), linked into every test project
   MyAdventure.Core.Tests
@@ -103,7 +119,7 @@ tests/
 
 ## Tests
 
-`dotnet test` runs everything headless on Microsoft Testing Platform (xUnit v3). Time is injected (`ManualTimeProvider`), integration tests use real SQLite files, and cross-path invariants pin live versus offline earnings.
+All tests run headless on Microsoft Testing Platform (xUnit v3). Time is injected (`ManualTimeProvider`), integration tests use real SQLite files, and cross-path invariants pin live versus offline earnings.
 
 ## Telemetry
 
@@ -123,10 +139,10 @@ All MIT, Apache-2.0 or BSD. No package whose use depends on payment of any kind,
 
 | | |
 |---|---|
-| UI | Avalonia 12.2.1 |
+| UI | Avalonia 12.2.2 |
 | MVVM | CommunityToolkit.Mvvm 8.4.2 |
 | Data | EF Core SQLite 11.0.1 |
-| Telemetry | OpenTelemetry 1.21.0 |
+| Telemetry | OpenTelemetry 1.22.0 |
 | Tests | xunit.v3 4.0.4, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet.MTP 10.1.1 |
 
 ## License

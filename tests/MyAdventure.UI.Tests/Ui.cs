@@ -19,11 +19,15 @@ internal static class Ui
         TimeProvider? time = null,
         ToastService? toasts = null,
         IFeedbackService? feedback = null,
-        ISettingsRepository? settings = null)
+        ISettingsRepository? settings = null,
+        AutoPlayer? auto = null,
+        IKeepAwake? keepAwake = null)
     {
         var clock = time ?? TimeProvider.System;
         return new GameViewModel(
             engine,
+            auto ?? new AutoPlayer(engine, NullLogger<AutoPlayer>.Instance, clock),
+            keepAwake ?? new NoKeepAwake(),
             toasts ?? new ToastService(clock),
             settings ?? new InMemorySettingsRepository(),
             feedback ?? Substitute.For<IFeedbackService>(),

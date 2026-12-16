@@ -79,12 +79,9 @@ public sealed partial class DesktopSoundPlayer(ILogger<DesktopSoundPlayer> logge
         if (OperatingSystem.IsMacOS()) return new("afplay", []);
         if (OperatingSystem.IsWindows()) return null;
 
-        var searchPath = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-
         foreach (var player in UnixPlayers)
         {
-            if (searchPath.Select(dir => Path.Combine(dir, player.Executable)).FirstOrDefault(File.Exists) is { } executable)
+            if (ExecutablePath.Find(player.Executable) is { } executable)
             {
                 return player with { Executable = executable };
             }

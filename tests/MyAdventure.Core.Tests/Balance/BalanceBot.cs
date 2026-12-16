@@ -17,7 +17,6 @@ public sealed record BalanceReport(
 
 public sealed class BalanceBot
 {
-    private const double ClickIntervalSeconds = 1.0;
     private const double MinimumJumpSeconds = 1.01;
     private readonly GameEngine _engine;
     private readonly double _prestigeAtIncomeMultiplier;
@@ -63,8 +62,7 @@ public sealed class BalanceBot
                 _samples.Add((_now, Log10(_engine.IncomePerSecond)));
             }
 
-            if (_prestigeAtIncomeMultiplier > 0 && _engine.PotentialAngels >= BigDouble.One &&
-                _engine.PrestigeIncomeMultiplier >= new BigDouble(_prestigeAtIncomeMultiplier))
+            if (AutoPlayStrategy.ShouldPrestige(_engine, _prestigeAtIncomeMultiplier))
             {
                 var (_, ok) = _engine.Prestige();
                 if (ok)
@@ -76,20 +74,18 @@ public sealed class BalanceBot
                 }
             }
 
-            var managed = _engine.Businesses.Any(b => b.HasManager);
-            var income = managed ? _engine.IncomePerSecond : ClickIncome(_engine.Businesses);
-            var choice = Choose(income, managed);
+            var (managed, income, choice) = AutoPlayStrategy.Assess(_engine);
 
             if (!managed)
             {
-                if (choice is not null && _engine.Cash >= choice.Value.Cost)
+                if (choice is not null && _engine.Cash >= choice.Cost)
                 {
-                    Execute(choice.Value);
+                    Execute(choice);
                     continue;
                 }
                 foreach (var b in _engine.Businesses) _engine.StartBusiness(b.Id);
-                _engine.Tick(ClickIntervalSeconds);
-                _now += ClickIntervalSeconds;
+                _engine.Tick(AutoPlayStrategy.ClickIntervalSeconds);
+                _now += AutoPlayStrategy.ClickIntervalSeconds;
                 continue;
             }
 
@@ -99,7 +95,7 @@ public sealed class BalanceBot
                 break;
             }
 
-            var cost = choice.Value.Cost;
+            var cost = choice.Cost;
             if (_engine.Cash < cost)
             {
                 var wait = ((cost - _engine.Cash) / income).ToDouble();
@@ -111,7 +107,7 @@ public sealed class BalanceBot
                 Advance(Math.Max(wait * 1.000001, MinimumJumpSeconds));
                 if (_engine.Cash < cost) continue;
             }
-            Execute(choice.Value);
+            Execute(choice);
         }
 
         while (samples.Count > 0 && samples.Peek() <= _now)
@@ -130,90 +126,9 @@ public sealed class BalanceBot
         _now += seconds;
     }
 
-    private void Execute((BigDouble Cost, double Score, string Id, long Count, bool Manager) choice)
+    private void Execute(AutoPlayPlan choice)
     {
-        if (choice.Count > 0 && _engine.BuyMultiple(choice.Id, choice.Count) < choice.Count) return;
-        if (choice.Manager && _engine.BuyManager(choice.Id)) _firstManager ??= _now;
-    }
-
-    private (BigDouble Cost, double Score, string Id, long Count, bool Manager)? Choose(BigDouble income, bool managed)
-    {
-        var businesses = _engine.Businesses;
-        var bonus = _engine.AngelBonus;
-        var minOwned = _engine.MinOwnedAcrossBusinesses;
-        var cross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(minOwned);
-        var baseSum = BigDouble.Zero;
-        foreach (var b in businesses)
-            baseSum += managed ? (b.HasManager && b.Owned > 0 ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
-
-        (BigDouble Cost, double Score, string Id, long Count, bool Manager)? best = null;
-        var cash = _engine.Cash;
-
-        foreach (var b in businesses)
-        {
-            foreach (var target in Targets(b, minOwned))
-            {
-                var count = target - b.Owned;
-                if (count <= 0) continue;
-                var cost = b.CostOf(count);
-                var after = b with { Owned = target };
-                var newMin = businesses.Min(x => x.Id == b.Id ? target : x.Owned);
-                var newCross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(newMin);
-                var withManager = managed && !b.HasManager;
-                if (withManager) cost += GameBalance.ManagerCost(b);
-                var before = managed ? (b.HasManager ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
-                var gained = managed ? after.RevenuePerSecond : ClickRate(after);
-                var newIncome = (baseSum - before + gained) * newCross * bonus;
-                Consider(ref best, cost, newIncome - income, income, cash, b.Id, count, withManager);
-            }
-
-            if (!b.HasManager && b.Owned > 0)
-            {
-                var gain = (managed ? b.RevenuePerSecond : b.RevenuePerSecond - ClickRate(b)) * cross * bonus;
-                Consider(ref best, GameBalance.ManagerCost(b), gain, income, cash, b.Id, 0, true);
-            }
-        }
-        return best;
-    }
-
-    private static void Consider(ref (BigDouble Cost, double Score, string Id, long Count, bool Manager)? best,
-        BigDouble cost, BigDouble gain, BigDouble income, BigDouble cash, string id, long count, bool manager)
-    {
-        if (gain.Sign <= 0) return;
-        var payback = (cost / gain).ToDouble();
-        var wait = cash >= cost ? 0.0 : income.Sign > 0 ? ((cost - cash) / income).ToDouble() : double.PositiveInfinity;
-        var score = wait + payback;
-        if (!double.IsFinite(score)) return;
-        if (best is null || score < best.Value.Score) best = (cost, score, id, count, manager);
-    }
-
-    private static IEnumerable<long> Targets(Business b, long minOwned)
-    {
-        var owned = b.Owned;
-        var doubling = Math.Max(1L, (long)Math.Round(Math.Log(2.0) / Math.Log(b.CostMultiplier)));
-        yield return owned < 25 ? owned + 1 : owned + doubling;
-        var rev = Milestone.NextMilestone(owned);
-        if (rev is not null) yield return rev.Threshold;
-        var spd = SpeedMilestone.NextSpeedMilestone(owned);
-        if (spd is not null) yield return spd.Threshold;
-        if (owned == minOwned)
-        {
-            var cross = CrossBusinessSpeedBonus.NextThreshold(minOwned);
-            if (cross is not null) yield return cross.Value;
-        }
-    }
-
-    private static BigDouble ClickRate(Business b)
-    {
-        if (b.Owned <= 0) return BigDouble.Zero;
-        return b.Revenue / new BigDouble(Math.Max(b.CycleTimeSeconds, ClickIntervalSeconds));
-    }
-
-    private static BigDouble ClickIncome(IReadOnlyList<Business> businesses)
-    {
-        var total = BigDouble.Zero;
-        foreach (var b in businesses) total += ClickRate(b);
-        return total;
+        if (AutoPlayStrategy.Apply(_engine, choice).ManagerHired) _firstManager ??= _now;
     }
 
     private static double Log10(BigDouble value) => value.Sign > 0 ? value.Log10() : double.NegativeInfinity;

@@ -11,7 +11,7 @@ cat desktop.sh
 time dotnet clean
 time dotnet restore
 time dotnet build
-time dotnet test
+time dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"
 time dotnet list package
 time dotnet list package --outdated
 time dotnet format

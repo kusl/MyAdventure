@@ -17,6 +17,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     private const int TicksPerAutosave = 300;
 
     private readonly GameEngine _engine;
+    private readonly AutoPlayer _auto;
+    private readonly IKeepAwake _keepAwake;
     private readonly ISettingsRepository _settings;
     private readonly IFeedbackService _feedback;
     private readonly ILogger<GameViewModel> _logger;
@@ -28,6 +30,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
 
     public GameViewModel(
         GameEngine engine,
+        AutoPlayer auto,
+        IKeepAwake keepAwake,
         ToastService toasts,
         ISettingsRepository settings,
         IFeedbackService feedback,
@@ -35,6 +39,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
         TimeProvider time)
     {
         _engine = engine;
+        _auto = auto;
+        _keepAwake = keepAwake;
         _settings = settings;
         _feedback = feedback;
         _logger = logger;
@@ -63,6 +69,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     public bool IsTransferOpen { get; private set => SetProperty(ref field, value); }
     public bool IsExportMode { get; private set => SetProperty(ref field, value); }
     public string TransferText { get; set => SetProperty(ref field, value); } = "";
+    public bool IsAutoPlaying { get; private set => SetProperty(ref field, value); }
+    public string AutoStatusText { get; private set => SetProperty(ref field, value); } = "";
 
     public bool SoundEnabled
     {
@@ -97,6 +105,7 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
         _lastTick = now;
 
         _engine.Tick(delta);
+        if (_auto.Update() is { } step) ApplyAutoStep(step);
         RefreshAll();
         Toasts.CleanupExpired();
 
@@ -236,6 +245,29 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     }
 
     [RelayCommand]
+    private void ToggleAuto()
+    {
+        if (_auto.IsEnabled) _auto.Disable();
+        else _auto.Enable();
+
+        var enabled = _auto.IsEnabled;
+        IsAutoPlaying = enabled;
+        _keepAwake.SetActive(enabled);
+        _feedback.Play(FeedbackCue.Tap);
+
+        if (enabled)
+        {
+            AutoStatusText = "Thinking…";
+            Toasts.Show("Auto play on: buying, running and prestiging for you.");
+        }
+        else
+        {
+            AutoStatusText = "";
+            Toasts.Show("Auto play off.");
+        }
+    }
+
+    [RelayCommand]
     private Task ToggleSoundAsync()
     {
         SoundEnabled = !SoundEnabled;
@@ -289,6 +321,43 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     {
         _feedback.Play(FeedbackCue.Denied);
         Toasts.Show(message);
+    }
+
+    private void ApplyAutoStep(AutoPlayStep step)
+    {
+        if (step.Prestiged)
+        {
+            RebuildBusinesses();
+            _ = SaveAsync();
+            _feedback.Play(FeedbackCue.Prestige);
+            Toasts.Show($"Auto prestige! Gained {NumberFormatter.Format(step.PrestigeAngels)} angels.");
+        }
+        else if (step.ManagerHired)
+        {
+            _feedback.Play(FeedbackCue.Manager);
+        }
+        else if (step.MilestoneReached)
+        {
+            _feedback.Play(FeedbackCue.Milestone);
+        }
+
+        AutoStatusText = DescribeGoal(step);
+    }
+
+    private string DescribeGoal(AutoPlayStep step)
+    {
+        if (step.Goal is not { } goal) return "Waiting for income";
+        if (_engine.Businesses.FirstOrDefault(b => b.Id == goal.BusinessId) is not { } business) return "Waiting for income";
+
+        var what = (goal.Count, goal.HireManager) switch
+        {
+            (> 0, true) => $"{goal.Count} {business.Name} + manager",
+            (> 0, false) => $"{goal.Count} {business.Name}",
+            _ => $"{business.Name} manager",
+        };
+
+        var when = step.GoalEtaSeconds <= 0 ? "now" : $"in {NumberFormatter.FormatDuration(step.GoalEtaSeconds)}";
+        return $"Next: {what} (${NumberFormatter.Format(goal.Cost)}) {when}";
     }
 
     private void RefreshAll()

@@ -80,6 +80,17 @@ public static class NumberFormatter
         return $"{Fixed(value.Mantissa)} × 10{ToSuperscript(value.Exponent)}";
     }
 
+    public static string FormatDuration(double seconds) => seconds switch
+    {
+        double.NaN or double.PositiveInfinity => Infinity,
+        < 0 => FormatDuration(0),
+        < 1 => string.Create(CultureInfo.InvariantCulture, $"{seconds * 1000:F0}ms"),
+        < 60 => string.Create(CultureInfo.InvariantCulture, $"{seconds:F1}s"),
+        < 3600 => string.Create(CultureInfo.InvariantCulture, $"{seconds / 60:F1}m"),
+        < 86_400 => string.Create(CultureInfo.InvariantCulture, $"{seconds / 3600:F1}h"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{seconds / 86_400:F1}d"),
+    };
+
     public static string ToSuperscript(int n) => ToSuperscript((long)n);
 
     public static string ToSuperscript(long n)
