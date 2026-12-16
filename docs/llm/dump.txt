@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Wed Dec 16 01:19:32 PM EST 2026
+Generated: Wed Dec 16 01:35:38 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyAdventure
 ===============================================================================
 
@@ -170,75 +170,78 @@ DIRECTORY STRUCTURE:
 │           │       └── system.txt
 │           ├── logs_111294909879.zip
 │           ├── myadventure.tar.gz
-│           └── output
-│               ├── 001.txt
-│               ├── 002.txt
-│               ├── 003.txt
-│               ├── 004.txt
-│               ├── 005.txt
-│               ├── 006.txt
-│               ├── 007.txt
-│               ├── 008.txt
-│               ├── 009.txt
-│               ├── 010.txt
-│               ├── 011.txt
-│               ├── 012.txt
-│               ├── 013.txt
-│               ├── 014.txt
-│               ├── 015.txt
-│               ├── 016.txt
-│               ├── 017.txt
-│               ├── 018.txt
-│               ├── 019.txt
-│               ├── 020.txt
-│               ├── 021.txt
-│               ├── 022.txt
-│               ├── 023.txt
-│               ├── 024.txt
-│               ├── 025.txt
-│               ├── 026.txt
-│               ├── 027.txt
-│               ├── 028.txt
-│               ├── 029.txt
-│               ├── 030.txt
-│               ├── 031.txt
-│               ├── 032.txt
-│               ├── 033.txt
-│               ├── 034.txt
-│               ├── 035.txt
-│               ├── 036.txt
-│               ├── 037.txt
-│               ├── 038.txt
-│               ├── 039.txt
-│               ├── 040.txt
-│               ├── 041.txt
-│               ├── 042.txt
-│               ├── 043.txt
-│               ├── 044.txt
-│               ├── 045.txt
-│               ├── 046.txt
-│               ├── 047.txt
-│               ├── 048.txt
-│               ├── 049.txt
-│               ├── 050.txt
-│               ├── 051.txt
-│               ├── 052.txt
-│               ├── 053.txt
-│               ├── 054.txt
-│               ├── 055.txt
-│               ├── 056.txt
-│               ├── 057.txt
-│               ├── 058.txt
-│               ├── 059.txt
-│               ├── 060.txt
-│               ├── 061.txt
-│               ├── 062.txt
-│               ├── 063.txt
-│               ├── 064.txt
-│               ├── 065.txt
-│               ├── 066.txt
-│               ├── 067.txt
-│               └── 068.txt
+│           ├── output
+│           │   ├── 001.txt
+│           │   ├── 002.txt
+│           │   ├── 003.txt
+│           │   ├── 004.txt
+│           │   ├── 005.txt
+│           │   ├── 006.txt
+│           │   ├── 007.txt
+│           │   ├── 008.txt
+│           │   ├── 009.txt
+│           │   ├── 010.txt
+│           │   ├── 011.txt
+│           │   ├── 012.txt
+│           │   ├── 013.txt
+│           │   ├── 014.txt
+│           │   ├── 015.txt
+│           │   ├── 016.txt
+│           │   ├── 017.txt
+│           │   ├── 018.txt
+│           │   ├── 019.txt
+│           │   ├── 020.txt
+│           │   ├── 021.txt
+│           │   ├── 022.txt
+│           │   ├── 023.txt
+│           │   ├── 024.txt
+│           │   ├── 025.txt
+│           │   ├── 026.txt
+│           │   ├── 027.txt
+│           │   ├── 028.txt
+│           │   ├── 029.txt
+│           │   ├── 030.txt
+│           │   ├── 031.txt
+│           │   ├── 032.txt
+│           │   ├── 033.txt
+│           │   ├── 034.txt
+│           │   ├── 035.txt
+│           │   ├── 036.txt
+│           │   ├── 037.txt
+│           │   ├── 038.txt
+│           │   ├── 039.txt
+│           │   ├── 040.txt
+│           │   ├── 041.txt
+│           │   ├── 042.txt
+│           │   ├── 043.txt
+│           │   ├── 044.txt
+│           │   ├── 045.txt
+│           │   ├── 046.txt
+│           │   ├── 047.txt
+│           │   ├── 048.txt
+│           │   ├── 049.txt
+│           │   ├── 050.txt
+│           │   ├── 051.txt
+│           │   ├── 052.txt
+│           │   ├── 053.txt
+│           │   ├── 054.txt
+│           │   ├── 055.txt
+│           │   ├── 056.txt
+│           │   ├── 057.txt
+│           │   ├── 058.txt
+│           │   ├── 059.txt
+│           │   ├── 060.txt
+│           │   ├── 061.txt
+│           │   ├── 062.txt
+│           │   ├── 063.txt
+│           │   ├── 064.txt
+│           │   ├── 065.txt
+│           │   ├── 066.txt
+│           │   ├── 067.txt
+│           │   ├── 068.txt
+│           │   └── 069.txt
+│           └── prompts
+│               └── 1.md
 ├── export.sh
 ├── global.json
 ├── setup.sh
@@ -865,7 +868,7 @@ SIZE: 2.50 KB
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 
-    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <DotNetVersion>11.0.1</DotNetVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
   </PropertyGroup>
