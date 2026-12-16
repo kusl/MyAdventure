@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Wed Dec 16 01:42:40 PM EST 2026
+Generated: Wed Dec 16 02:06:18 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyAdventure
 ===============================================================================
 
@@ -27,6 +27,7 @@ DIRECTORY STRUCTURE:
 │           ├── 2026-05-21.md
 │           ├── 2026-05-22.md
 │           ├── 2026-05-23.md
+│           ├── MyAdventure-autoplay.tar.gz
 │           ├── MyAdventure-net11.tar.gz
 │           ├── RCA-offline-earnings-on-resume.md
 │           ├── claude.md
@@ -251,6 +252,7 @@ DIRECTORY STRUCTURE:
 │   │   ├── AndroidApp.cs
 │   │   ├── AndroidGameApp.cs
 │   │   ├── AndroidHapticPlayer.cs
+│   │   ├── AndroidKeepAwake.cs
 │   │   ├── AndroidManifest.xml
 │   │   ├── AndroidSoundPlayer.cs
 │   │   ├── MainActivity.cs
@@ -280,13 +282,17 @@ DIRECTORY STRUCTURE:
 │   │   │   ├── GameSnapshot.cs
 │   │   │   └── SaveCodec.cs
 │   │   └── Services
+│   │       ├── AutoPlayStrategy.cs
+│   │       ├── AutoPlayer.cs
 │   │       ├── GameEngine.cs
 │   │       └── NumberFormatter.cs
 │   ├── MyAdventure.Desktop
 │   │   ├── Assets
 │   │   │   └── avalonia-logo.ico
 │   │   ├── DesktopApp.cs
+│   │   ├── DesktopKeepAwake.cs
 │   │   ├── DesktopSoundPlayer.cs
+│   │   ├── ExecutablePath.cs
 │   │   ├── MyAdventure.Desktop.csproj
 │   │   ├── Program.cs
 │   │   ├── app.manifest
@@ -327,6 +333,7 @@ DIRECTORY STRUCTURE:
 │       ├── GameServiceCollectionExtensions.cs
 │       ├── MyAdventure.Shared.csproj
 │       ├── Services
+│       │   ├── IKeepAwake.cs
 │       │   ├── ITextClipboard.cs
 │       │   ├── LifecycleRouter.cs
 │       │   └── ToastService.cs
@@ -342,6 +349,7 @@ DIRECTORY STRUCTURE:
     │   └── TestDoubles.cs
     ├── Directory.Build.props
     ├── MyAdventure.Core.Tests
+    │   ├── AutoPlayerTests.cs
     │   ├── Balance
     │   │   ├── BalanceBot.cs
     │   │   ├── FreshStartBalanceTests.cs
@@ -373,6 +381,7 @@ DIRECTORY STRUCTURE:
         ├── BusinessViewModelSpeedTests.cs
         ├── BusinessViewModelTests.cs
         ├── FeedbackServiceTests.cs
+        ├── GameViewModelAutoPlayTests.cs
         ├── GameViewModelLifecycleTests.cs
         ├── GameViewModelPrestigeTests.cs
         ├── GameViewModelSettingsTests.cs
@@ -958,7 +967,7 @@ SIZE: .71 KB
 
 ================================================================================
 FILE: README.md
-SIZE: 7.61 KB
+SIZE: 9.21 KB
 ================================================================================
 
 # MyAdventure
@@ -1012,6 +1021,20 @@ Start with $5, buy businesses, hire managers, prestige for angels.
 
 Revenue milestones: ×2 at 25–400, ×4 at 500–900, ×5 at 1000. Speed milestones: ×2 at 25–400. Tuning lives in `GameBalance.cs`; `tests/MyAdventure.Core.Tests/Balance` plays the real engine with a bot and pins pacing.
 
+### Auto play
+
+🤖 **AUTO** in the bottom bar plays for you until you turn it off. Every 250 ms it:
+
+1. Prestiges when the angels it would gain at least double income (`AutoPlayStrategy.DefaultPrestigeIncomeMultiplier`).
+2. Otherwise picks the purchase with the lowest *wait + payback* time: the next unit, the next revenue, speed or cross-business milestone, or a manager. If it can't afford that yet it saves for it instead of buying something worse.
+3. Presses ▶ RUN on every idle business.
+
+The line under the buttons shows the current goal and when it will be affordable. Manual play keeps working while auto is on. Only milestones, managers and prestiges make sound or vibrate.
+
+Auto plays while the app is open. On Android the screen stays on while auto is on; on desktop the system is kept from sleeping (`SetThreadExecutionState` on Windows, `caffeinate` on macOS, `systemd-inhibit` on Linux when present). No background service runs, so no notification permission is needed; managers keep earning while the app is closed through offline earnings. Auto is off at every launch.
+
+The balance tests drive the same `AutoPlayStrategy`, so the pacing they pin is the pacing auto play gets.
+
 ### Feedback
 
 Every button gives feedback:
@@ -1034,10 +1057,12 @@ Prerequisites: .NET 11 SDK (`global.json` pins `11.0.100`, rolls forward to newe
 
 ```bash
 dotnet build
-dotnet test
+dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"
 dotnet run --project src/MyAdventure.Desktop
 dotnet publish src/MyAdventure.Android -c Release -o publish/android
 ```
+
+`--test-modules` runs the built test assemblies, exactly as CI does. Plain `dotnet test` on the solution also works, except on SDKs whose device selection still covers non-test projects: with more than one Android device or emulator attached they stop at the Android head with "Unable to run this project because multiple devices are available" before any test runs.
 
 Install `com.myadventure.app-Signed.apk`. Signing: [docs/KEYSTORE.md](docs/KEYSTORE.md).
 
@@ -1045,11 +1070,11 @@ Install `com.myadventure.app-Signed.apk`. Signing: [docs/KEYSTORE.md](docs/KEYST
 
 ```
 src/
-  MyAdventure.Core            engine, BigDouble, balance, save codec (no UI, no IO)
+  MyAdventure.Core            engine, auto play, BigDouble, balance, save codec (no UI, no IO)
   MyAdventure.Infrastructure  EF Core SQLite, schema upgrades, OpenTelemetry, Sentry
   MyAdventure.Shared          App, MainView, view models, feedback, lifecycle
-  MyAdventure.Desktop         Program, DesktopApp, desktop sound player
-  MyAdventure.Android         AndroidApp, MainActivity, SoundPool and Vibrator players
+  MyAdventure.Desktop         Program, DesktopApp, sound player, sleep inhibitor
+  MyAdventure.Android         AndroidApp, MainActivity, SoundPool and Vibrator players, keep-screen-on
 tests/
   Common                      shared fakes (time, repositories), linked into every test project
   MyAdventure.Core.Tests
@@ -1066,7 +1091,7 @@ tests/
 
 ## Tests
 
-`dotnet test` runs everything headless on Microsoft Testing Platform (xUnit v3). Time is injected (`ManualTimeProvider`), integration tests use real SQLite files, and cross-path invariants pin live versus offline earnings.
+All tests run headless on Microsoft Testing Platform (xUnit v3). Time is injected (`ManualTimeProvider`), integration tests use real SQLite files, and cross-path invariants pin live versus offline earnings.
 
 ## Telemetry
 
@@ -1086,10 +1111,10 @@ All MIT, Apache-2.0 or BSD. No package whose use depends on payment of any kind,
 
 | | |
 |---|---|
-| UI | Avalonia 12.2.1 |
+| UI | Avalonia 12.2.2 |
 | MVVM | CommunityToolkit.Mvvm 8.4.2 |
 | Data | EF Core SQLite 11.0.1 |
-| Telemetry | OpenTelemetry 1.21.0 |
+| Telemetry | OpenTelemetry 1.22.0 |
 | Tests | xunit.v3 4.0.4, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet.MTP 10.1.1 |
 
 ## License
@@ -1099,51 +1124,37 @@ AGPL-3.0-or-later. Copyright (C) 2026 MyAdventure Contributors. See [LICENSE](LI
 
 ================================================================================
 FILE: SUMMARY.md
-SIZE: 1.98 KB
+SIZE: 1.48 KB
 ================================================================================
 
-# Change summary: .NET 11 rewrite, audio and haptic feedback
-
-## Platform
-
-- `net11.0` / `net11.0-android`, C# 15, `global.json` → SDK `11.0.100` (`latestFeature`).
-- Android: CoreCLR (Mono is gone in .NET 11), min API 24, RIDs `android-arm`, `android-arm64`, `android-x64` (x86 unsupported).
-- Microsoft packages 11.0.0. Removed unused: EF Core Design/InMemory, Logging.Console, Localization, Options.ConfigurationExtensions, OpenTelemetry.Api, Instrumentation.Http, Bogus.
-- CI reads the SDK from `global.json`; least-privilege permissions; PR runs cancel superseded runs. Dependabot also tracks the SDK.
-
-## Structure
-
-- One shared `App` and one responsive `MainView` replace the duplicated Desktop/Android App and XAML. Heads are a few lines each.
-- Core persists through `GameSnapshot`; JSON and text columns are an Infrastructure concern. Save format and table layout are unchanged.
-- Save export/import uses `System.Text.Json` source generation; byte-identical to v2 and still reads v1.
-- `IDbContextFactory`, lazy one-shot `DatabaseInitializer`, `SchemaUpgrader` adds `PlayerSettings` to existing databases.
-- Static `AppRoot`/`AppLifecycleManager` replaced by `LifecycleRouter` and an injected clipboard.
-- Tests use fakes and `internal` setters instead of reflection.
-
-## Fixes
-
-- Traces and metrics were never exported: without a generic host nobody resolved `TracerProvider`/`MeterProvider`. `TelemetryLifecycle.Start` now does.
-- Business cards were always rendered at 40% opacity (a `long` was bound to a bool converter).
-- Desktop saved in `OnClosing` via `async void`, which could lose the last save. Saving and the final telemetry flush now run on `Exit`.
-- Unhandled and unobserved exceptions are logged (and reach Sentry Issues).
+# Change summary: auto play
 
 ## New
 
-- Sound, haptics and press animation on every button, with persisted toggles. See README › Feedback.
+- 🤖 **AUTO** toggle in the bottom bar. While on, the game plays itself every 250 ms: prestige when it at least doubles income, otherwise the purchase with the lowest wait + payback time, and ▶ RUN on idle businesses. A status line shows the next goal and its ETA. See README › Auto play.
+- `AutoPlayStrategy` (pure decisions) and `AutoPlayer` (cadence, telemetry) in Core. The balance bot now drives `AutoPlayStrategy`, so the balance tests pin auto play's pacing. Output of the bot is unchanged.
+- `IKeepAwake`: Android keeps the screen on, desktop inhibits system sleep, only while auto is on. No background service and no notification permission.
+- Metrics: `autoplay.actions` counter (`kind`: start, buy, manager, prestige) on meter `MyAdventure.AutoPlay`.
+
+## Changed
+
+- Bottom bar wraps instead of overflowing and shows icons only below 760 px, with 44×40 touch targets, tooltips and automation names.
+- `NumberFormatter.FormatDuration` replaces the private formatter in `BusinessViewModel` (invariant culture).
+- Local test command matches CI: `dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"`. Plain `dotnet test` on SDK 11.0.100 runs device selection for the Android head and stops with "multiple devices are available" when more than one device is attached, before any test runs.
 
 ## Apply
 
-Delete the files listed in the delivery notes, extract the archive over the repo, then:
+No files to delete. Extract the archive over the repo root, then:
 
 ```bash
-dotnet workload install android
-dotnet build && dotnet test
+dotnet build
+dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"
 ```
 
 
 ================================================================================
 FILE: desktop.sh
-SIZE: .44 KB
+SIZE: .49 KB
 ================================================================================
 
 #!/bin/bash
@@ -1159,7 +1170,7 @@ cat desktop.sh
 time dotnet clean
 time dotnet restore
 time dotnet build
-time dotnet test
+time dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"
 time dotnet list package
 time dotnet list package --outdated
 time dotnet format
@@ -1268,12 +1279,13 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
 
 ================================================================================
 FILE: src/MyAdventure.Android/AndroidGameApp.cs
-SIZE: .50 KB
+SIZE: .60 KB
 ================================================================================
 
 using Microsoft.Extensions.DependencyInjection;
 using MyAdventure.Shared;
 using MyAdventure.Shared.Feedback;
+using MyAdventure.Shared.Services;
 
 namespace MyAdventure.Android;
 
@@ -1284,6 +1296,7 @@ public sealed class AndroidGameApp : App
         var context = global::Android.App.Application.Context;
         services.AddSingleton<ISoundPlayer>(_ => new AndroidSoundPlayer(context));
         services.AddSingleton<IHapticPlayer>(_ => new AndroidHapticPlayer(context));
+        services.AddSingleton<IKeepAwake>(AndroidKeepAwake.Instance);
     }
 }
 
@@ -1324,6 +1337,69 @@ public sealed class AndroidHapticPlayer(Context context) : IHapticPlayer
         FeedbackCue.Prestige => VibrationEffect.CreateWaveform([0, 60, 60, 120], -1),
         _ => VibrationEffect.CreateWaveform([0, 15, 70, 15], -1),
     };
+}
+
+
+================================================================================
+FILE: src/MyAdventure.Android/AndroidKeepAwake.cs
+SIZE: 1.30 KB
+================================================================================
+
+using Android.App;
+using Android.Views;
+using MyAdventure.Shared.Services;
+
+namespace MyAdventure.Android;
+
+public sealed class AndroidKeepAwake : IKeepAwake
+{
+    private readonly Lock _gate = new();
+    private Activity? _activity;
+    private bool _active;
+
+    private AndroidKeepAwake()
+    {
+    }
+
+    public static AndroidKeepAwake Instance { get; } = new();
+
+    public void Attach(Activity activity)
+    {
+        ArgumentNullException.ThrowIfNull(activity);
+        bool active;
+        lock (_gate)
+        {
+            _activity = activity;
+            active = _active;
+        }
+        Apply(activity, active);
+    }
+
+    public void Detach(Activity activity)
+    {
+        lock (_gate)
+        {
+            if (ReferenceEquals(_activity, activity)) _activity = null;
+        }
+    }
+
+    public void SetActive(bool active)
+    {
+        Activity? activity;
+        lock (_gate)
+        {
+            _active = active;
+            activity = _activity;
+        }
+        if (activity is not null) Apply(activity, active);
+    }
+
+    private static void Apply(Activity activity, bool active) =>
+        activity.RunOnUiThread(() =>
+        {
+            if (active) activity.Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
+            else activity.Window?.ClearFlags(WindowManagerFlags.KeepScreenOn);
+        });
 }
 
 
@@ -1390,11 +1466,12 @@ public sealed class AndroidSoundPlayer : ISoundPlayer, IDisposable
 
 ================================================================================
 FILE: src/MyAdventure.Android/MainActivity.cs
-SIZE: .39 KB
+SIZE: .69 KB
 ================================================================================
 
 using Android.App;
 using Android.Content.PM;
+using Android.OS;
 using Avalonia.Android;
 
 namespace MyAdventure.Android;
@@ -1407,6 +1484,17 @@ namespace MyAdventure.Android;
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public sealed class MainActivity : AvaloniaMainActivity
 {
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        AndroidKeepAwake.Instance.Attach(this);
+    }
+
+    protected override void OnDestroy()
+    {
+        AndroidKeepAwake.Instance.Detach(this);
+        base.OnDestroy();
+    }
 }
 
 
@@ -2372,6 +2460,311 @@ internal sealed partial class SaveJsonContext : JsonSerializerContext
 
 
 ================================================================================
+FILE: src/MyAdventure.Core/Services/AutoPlayStrategy.cs
+SIZE: 5.43 KB
+================================================================================
+
+using MyAdventure.Core.Entities;
+using MyAdventure.Core.Numerics;
+
+namespace MyAdventure.Core.Services;
+
+public sealed record AutoPlayPlan(string BusinessId, long Count, bool HireManager, BigDouble Cost, double Score);
+
+public sealed record AutoPlayAssessment(bool Managed, BigDouble Income, AutoPlayPlan? Plan);
+
+public readonly record struct AutoPlayOutcome(long Bought, bool ManagerHired)
+{
+    public bool Acted => Bought > 0 || ManagerHired;
+}
+
+public static class AutoPlayStrategy
+{
+    public const double ClickIntervalSeconds = 1.0;
+    public const double DefaultPrestigeIncomeMultiplier = 2.0;
+
+    public static bool ShouldPrestige(GameEngine engine, double incomeMultiplier = DefaultPrestigeIncomeMultiplier)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        return incomeMultiplier > 0
+            && engine.PotentialAngels >= BigDouble.One
+            && engine.PrestigeIncomeMultiplier >= new BigDouble(incomeMultiplier);
+    }
+
+    public static AutoPlayAssessment Assess(GameEngine engine)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+
+        var businesses = engine.Businesses;
+        var managed = businesses.Any(b => b.HasManager);
+        var income = managed ? engine.IncomePerSecond : ClickIncome(businesses);
+        return new AutoPlayAssessment(managed, income, Choose(businesses, engine.Cash, engine.AngelBonus, income, managed));
+    }
+
+    public static AutoPlayOutcome Apply(GameEngine engine, AutoPlayPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var bought = 0L;
+        if (plan.Count > 0)
+        {
+            bought = engine.BuyMultiple(plan.BusinessId, plan.Count);
+            if (bought < plan.Count) return new AutoPlayOutcome(bought, false);
+        }
+
+        return new AutoPlayOutcome(bought, plan.HireManager && engine.BuyManager(plan.BusinessId));
+    }
+
+    public static BigDouble ClickRate(Business business)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+        if (business.Owned <= 0) return BigDouble.Zero;
+        return business.Revenue / new BigDouble(Math.Max(business.CycleTimeSeconds, ClickIntervalSeconds));
+    }
+
+    public static BigDouble ClickIncome(IReadOnlyList<Business> businesses)
+    {
+        ArgumentNullException.ThrowIfNull(businesses);
+        var total = BigDouble.Zero;
+        foreach (var b in businesses) total += ClickRate(b);
+        return total;
+    }
+
+    public static IEnumerable<long> Targets(Business business, long minOwned)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+
+        var owned = business.Owned;
+        var doubling = Math.Max(1L, (long)Math.Round(Math.Log(2.0) / Math.Log(business.CostMultiplier)));
+        yield return owned < 25 ? owned + 1 : owned + doubling;
+        if (Milestone.NextMilestone(owned) is { } revenue) yield return revenue.Threshold;
+        if (SpeedMilestone.NextSpeedMilestone(owned) is { } speed) yield return speed.Threshold;
+        if (owned == minOwned && CrossBusinessSpeedBonus.NextThreshold(minOwned) is { } cross) yield return cross;
+    }
+
+    private static AutoPlayPlan? Choose(IReadOnlyList<Business> businesses, BigDouble cash, BigDouble angelBonus, BigDouble income, bool managed)
+    {
+        var minOwned = businesses.Count == 0 ? 0L : Math.Max(0L, businesses.Min(b => b.Owned));
+        var cross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(minOwned);
+        var baseSum = BigDouble.Zero;
+        foreach (var b in businesses)
+            baseSum += managed ? (b.HasManager && b.Owned > 0 ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
+
+        AutoPlayPlan? best = null;
+
+        foreach (var b in businesses)
+        {
+            foreach (var target in Targets(b, minOwned))
+            {
+                var count = target - b.Owned;
+                if (count <= 0) continue;
+
+                var cost = b.CostOf(count);
+                var after = b with { Owned = target };
+                var newMin = businesses.Min(x => x.Id == b.Id ? target : x.Owned);
+                var newCross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(newMin);
+                var withManager = managed && !b.HasManager;
+                if (withManager) cost += GameBalance.ManagerCost(b);
+
+                var before = managed ? (b.HasManager ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
+                var gained = managed ? after.RevenuePerSecond : ClickRate(after);
+                var newIncome = (baseSum - before + gained) * newCross * angelBonus;
+                Consider(ref best, cost, newIncome - income, income, cash, b.Id, count, withManager);
+            }
+
+            if (!b.HasManager && b.Owned > 0)
+            {
+                var gain = (managed ? b.RevenuePerSecond : b.RevenuePerSecond - ClickRate(b)) * cross * angelBonus;
+                Consider(ref best, GameBalance.ManagerCost(b), gain, income, cash, b.Id, 0, true);
+            }
+        }
+
+        return best;
+    }
+
+    private static void Consider(ref AutoPlayPlan? best, BigDouble cost, BigDouble gain, BigDouble income, BigDouble cash, string id, long count, bool manager)
+    {
+        if (gain.Sign <= 0) return;
+
+        var payback = (cost / gain).ToDouble();
+        var wait = cash >= cost ? 0.0 : income.Sign > 0 ? ((cost - cash) / income).ToDouble() : double.PositiveInfinity;
+        var score = wait + payback;
+        if (!double.IsFinite(score)) return;
+        if (best is null || score < best.Score) best = new AutoPlayPlan(id, count, manager, cost, score);
+    }
+}
+
+
+================================================================================
+FILE: src/MyAdventure.Core/Services/AutoPlayer.cs
+SIZE: 5.12 KB
+================================================================================
+
+using System.Diagnostics.Metrics;
+using Microsoft.Extensions.Logging;
+using MyAdventure.Core.Numerics;
+
+namespace MyAdventure.Core.Services;
+
+public sealed record AutoPlayStep
+{
+    public BigDouble PrestigeAngels { get; init; }
+    public string? BusinessId { get; init; }
+    public long Bought { get; init; }
+    public bool ManagerHired { get; init; }
+    public bool MilestoneReached { get; init; }
+    public int Started { get; init; }
+    public AutoPlayPlan? Goal { get; init; }
+    public double GoalEtaSeconds { get; init; } = double.PositiveInfinity;
+
+    public bool Prestiged => PrestigeAngels.Sign > 0;
+
+    public bool Purchased => Bought > 0 || ManagerHired;
+}
+
+public sealed partial class AutoPlayer
+{
+    public const string TelemetryName = "MyAdventure.AutoPlay";
+
+    private static readonly Meter AutoMeter = new(TelemetryName);
+    private static readonly Counter<long> ActionCounter = AutoMeter.CreateCounter<long>("autoplay.actions");
+
+    private readonly GameEngine _engine;
+    private readonly ILogger<AutoPlayer> _logger;
+    private readonly TimeProvider _time;
+    private DateTimeOffset? _nextStepAt;
+
+    public AutoPlayer(GameEngine engine, ILogger<AutoPlayer> logger, TimeProvider? timeProvider = null)
+    {
+        _engine = engine;
+        _logger = logger;
+        _time = timeProvider ?? TimeProvider.System;
+    }
+
+    public static TimeSpan StepInterval { get; } = TimeSpan.FromMilliseconds(250);
+
+    public bool IsEnabled { get; private set; }
+
+    public AutoPlayStep? LastStep { get; private set; }
+
+    public bool Enable()
+    {
+        if (IsEnabled) return false;
+        IsEnabled = true;
+        _nextStepAt = null;
+        LastStep = null;
+        LogEnabled();
+        return true;
+    }
+
+    public bool Disable()
+    {
+        if (!IsEnabled) return false;
+        IsEnabled = false;
+        LastStep = null;
+        LogDisabled();
+        return true;
+    }
+
+    public AutoPlayStep? Update()
+    {
+        if (!IsEnabled) return null;
+
+        var now = _time.GetUtcNow();
+        if (_nextStepAt is { } next && now < next) return null;
+        _nextStepAt = now + StepInterval;
+
+        return LastStep = Step();
+    }
+
+    public AutoPlayStep Step()
+    {
+        if (AutoPlayStrategy.ShouldPrestige(_engine))
+        {
+            var (angels, success) = _engine.Prestige();
+            if (success)
+            {
+                Record("prestige", 1);
+                LogPrestiged(angels.ToCanonicalString());
+                return WithGoal(new AutoPlayStep { PrestigeAngels = angels });
+            }
+        }
+
+        var step = new AutoPlayStep();
+        if (AutoPlayStrategy.Assess(_engine).Plan is { } plan && _engine.Cash >= plan.Cost)
+        {
+            step = Purchase(plan);
+        }
+
+        return WithGoal(step with { Started = StartIdleBusinesses() });
+    }
+
+    private AutoPlayStep Purchase(AutoPlayPlan plan)
+    {
+        var business = _engine.Businesses.First(b => b.Id == plan.BusinessId);
+        var milestoneBefore = business.MilestoneMultiplier;
+        var speedBefore = business.SpeedMultiplier;
+
+        var outcome = AutoPlayStrategy.Apply(_engine, plan);
+        if (!outcome.Acted) return new AutoPlayStep();
+
+        if (outcome.Bought > 0) Record("buy", outcome.Bought);
+        if (outcome.ManagerHired) Record("manager", 1);
+        LogPurchased(outcome.Bought, business.Name, outcome.ManagerHired);
+
+        return new AutoPlayStep
+        {
+            BusinessId = plan.BusinessId,
+            Bought = outcome.Bought,
+            ManagerHired = outcome.ManagerHired,
+            MilestoneReached = business.MilestoneMultiplier > milestoneBefore || business.SpeedMultiplier > speedBefore,
+        };
+    }
+
+    private int StartIdleBusinesses()
+    {
+        var started = 0;
+        foreach (var business in _engine.Businesses)
+        {
+            if (business is { Owned: > 0, IsRunning: false } && _engine.StartBusiness(business.Id)) started++;
+        }
+
+        if (started > 0) Record("start", started);
+        return started;
+    }
+
+    private AutoPlayStep WithGoal(AutoPlayStep step)
+    {
+        var assessment = AutoPlayStrategy.Assess(_engine);
+        if (assessment.Plan is not { } goal) return step with { Goal = null };
+
+        var cash = _engine.Cash;
+        var eta = cash >= goal.Cost ? 0.0
+            : assessment.Income.Sign > 0 ? ((goal.Cost - cash) / assessment.Income).ToDouble()
+            : double.PositiveInfinity;
+
+        return step with { Goal = goal, GoalEtaSeconds = double.IsNaN(eta) ? double.PositiveInfinity : eta };
+    }
+
+    private static void Record(string kind, long count) =>
+        ActionCounter.Add(count, new KeyValuePair<string, object?>("kind", kind));
+
+    [LoggerMessage(LogLevel.Information, "Auto-play enabled")]
+    private partial void LogEnabled();
+
+    [LoggerMessage(LogLevel.Information, "Auto-play disabled")]
+    private partial void LogDisabled();
+
+    [LoggerMessage(LogLevel.Information, "Auto-play prestiged for {Angels} angels")]
+    private partial void LogPrestiged(string angels);
+
+    [LoggerMessage(LogLevel.Debug, "Auto-play bought {Count} {Business} (manager: {Manager})")]
+    private partial void LogPurchased(long count, string business, bool manager);
+}
+
+
+================================================================================
 FILE: src/MyAdventure.Core/Services/GameEngine.cs
 SIZE: 12.77 KB
 ================================================================================
@@ -2731,7 +3124,7 @@ public sealed partial class GameEngine
 
 ================================================================================
 FILE: src/MyAdventure.Core/Services/NumberFormatter.cs
-SIZE: 3.30 KB
+SIZE: 3.89 KB
 ================================================================================
 
 using System.Globalization;
@@ -2816,6 +3209,17 @@ public static class NumberFormatter
         return $"{Fixed(value.Mantissa)} × 10{ToSuperscript(value.Exponent)}";
     }
 
+    public static string FormatDuration(double seconds) => seconds switch
+    {
+        double.NaN or double.PositiveInfinity => Infinity,
+        < 0 => FormatDuration(0),
+        < 1 => string.Create(CultureInfo.InvariantCulture, $"{seconds * 1000:F0}ms"),
+        < 60 => string.Create(CultureInfo.InvariantCulture, $"{seconds:F1}s"),
+        < 3600 => string.Create(CultureInfo.InvariantCulture, $"{seconds / 60:F1}m"),
+        < 86_400 => string.Create(CultureInfo.InvariantCulture, $"{seconds / 3600:F1}h"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{seconds / 86_400:F1}d"),
+    };
+
     public static string ToSuperscript(int n) => ToSuperscript((long)n);
 
     public static string ToSuperscript(long n)
@@ -2836,25 +3240,148 @@ public static class NumberFormatter
 
 ================================================================================
 FILE: src/MyAdventure.Desktop/DesktopApp.cs
-SIZE: .32 KB
+SIZE: .43 KB
 ================================================================================
 
 using Microsoft.Extensions.DependencyInjection;
 using MyAdventure.Shared;
 using MyAdventure.Shared.Feedback;
+using MyAdventure.Shared.Services;
 
 namespace MyAdventure.Desktop;
 
 public sealed class DesktopApp : App
 {
-    protected override void ConfigurePlatformServices(IServiceCollection services) =>
+    protected override void ConfigurePlatformServices(IServiceCollection services)
+    {
         services.AddSingleton<ISoundPlayer, DesktopSoundPlayer>();
+        services.AddSingleton<IKeepAwake, DesktopKeepAwake>();
+    }
+}
+
+
+================================================================================
+FILE: src/MyAdventure.Desktop/DesktopKeepAwake.cs
+SIZE: 3.49 KB
+================================================================================
+
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
+using MyAdventure.Shared.Services;
+
+namespace MyAdventure.Desktop;
+
+public sealed partial class DesktopKeepAwake(ILogger<DesktopKeepAwake> logger) : IKeepAwake, IDisposable
+{
+    private const uint EsContinuous = 0x8000_0000;
+    private const uint EsSystemRequired = 0x0000_0001;
+
+    private readonly Lock _gate = new();
+    private Process? _inhibitor;
+    private bool _active;
+    private bool _disposed;
+
+    public void SetActive(bool active)
+    {
+        lock (_gate)
+        {
+            if (_disposed || _active == active) return;
+            _active = active;
+
+            try
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    if (SetThreadExecutionState(active ? EsContinuous | EsSystemRequired : EsContinuous) == 0)
+                    {
+                        logger.LogWarning("Could not change the system sleep state");
+                    }
+                }
+                else if (active)
+                {
+                    _inhibitor = StartInhibitor();
+                    if (_inhibitor is null) logger.LogDebug("No sleep inhibitor available; the system may sleep during auto play");
+                }
+                else
+                {
+                    StopInhibitor();
+                }
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+            {
+                logger.LogWarning(ex, "Could not change the system sleep state");
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            if (_active && OperatingSystem.IsWindows()) SetThreadExecutionState(EsContinuous);
+            _active = false;
+            StopInhibitor();
+        }
+    }
+
+    private static Process? StartInhibitor()
+    {
+        var pid = Environment.ProcessId.ToString(CultureInfo.InvariantCulture);
+
+        ProcessStartInfo? info = null;
+        if (OperatingSystem.IsMacOS() && ExecutablePath.Find("caffeinate") is { } caffeinate)
+        {
+            info = new ProcessStartInfo(caffeinate) { ArgumentList = { "-i", "-w", pid } };
+        }
+        else if (ExecutablePath.Find("systemd-inhibit") is { } inhibit && ExecutablePath.Find("tail") is { } tail)
+        {
+            info = new ProcessStartInfo(inhibit)
+            {
+                ArgumentList =
+                {
+                    "--what=sleep:idle", "--who=MyAdventure", "--why=Auto play is running", "--mode=block",
+                    tail, $"--pid={pid}", "-f", "/dev/null",
+                },
+            };
+        }
+
+        if (info is null) return null;
+        info.UseShellExecute = false;
+        info.CreateNoWindow = true;
+        return Process.Start(info);
+    }
+
+    private void StopInhibitor()
+    {
+        if (_inhibitor is not { } process) return;
+        _inhibitor = null;
+
+        using (process)
+        {
+            try
+            {
+                if (!process.HasExited) process.Kill(entireProcessTree: true);
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+            {
+                logger.LogDebug(ex, "Sleep inhibitor already stopped");
+            }
+        }
+    }
+
+    [LibraryImport("kernel32.dll")]
+    private static partial uint SetThreadExecutionState(uint flags);
 }
 
 
 ================================================================================
 FILE: src/MyAdventure.Desktop/DesktopSoundPlayer.cs
-SIZE: 3.50 KB
+SIZE: 3.28 KB
 ================================================================================
 
 using System.ComponentModel;
@@ -2938,12 +3465,9 @@ public sealed partial class DesktopSoundPlayer(ILogger<DesktopSoundPlayer> logge
         if (OperatingSystem.IsMacOS()) return new("afplay", []);
         if (OperatingSystem.IsWindows()) return null;
 
-        var searchPath = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-
         foreach (var player in UnixPlayers)
         {
-            if (searchPath.Select(dir => Path.Combine(dir, player.Executable)).FirstOrDefault(File.Exists) is { } executable)
+            if (ExecutablePath.Find(player.Executable) is { } executable)
             {
                 return player with { Executable = executable };
             }
@@ -2957,6 +3481,25 @@ public sealed partial class DesktopSoundPlayer(ILogger<DesktopSoundPlayer> logge
     private static partial bool PlaySound(string? sound, nint module, uint flags);
 
     private sealed record PlayerCommand(string Executable, string[] Arguments);
+}
+
+
+================================================================================
+FILE: src/MyAdventure.Desktop/ExecutablePath.cs
+SIZE: .39 KB
+================================================================================
+
+namespace MyAdventure.Desktop;
+
+internal static class ExecutablePath
+{
+    public static string? Find(string executable)
+    {
+        var searchPath = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+
+        return searchPath.Select(dir => Path.Combine(dir, executable)).FirstOrDefault(File.Exists);
+    }
 }
 
 
@@ -4516,7 +5059,7 @@ public static class ToneSynthesizer
 
 ================================================================================
 FILE: src/MyAdventure.Shared/GameServiceCollectionExtensions.cs
-SIZE: .88 KB
+SIZE: .99 KB
 ================================================================================
 
 using Microsoft.Extensions.DependencyInjection;
@@ -4537,9 +5080,11 @@ public static class GameServiceCollectionExtensions
             services.TryAddSingleton(TimeProvider.System);
             services.TryAddSingleton<ISoundPlayer, SilentSoundPlayer>();
             services.TryAddSingleton<IHapticPlayer, NoHaptics>();
+            services.TryAddSingleton<IKeepAwake, NoKeepAwake>();
             services.AddSingleton<IFeedbackService, FeedbackService>();
             services.AddSingleton<ToastService>();
             services.AddSingleton<GameEngine>();
+            services.AddSingleton<AutoPlayer>();
             services.AddSingleton<GameViewModel>();
             return services;
         }
@@ -4566,6 +5111,26 @@ SIZE: .56 KB
     <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
 </Project>
+
+
+================================================================================
+FILE: src/MyAdventure.Shared/Services/IKeepAwake.cs
+SIZE: .20 KB
+================================================================================
+
+namespace MyAdventure.Shared.Services;
+
+public interface IKeepAwake
+{
+    void SetActive(bool active);
+}
+
+public sealed class NoKeepAwake : IKeepAwake
+{
+    public void SetActive(bool active)
+    {
+    }
+}
 
 
 ================================================================================
@@ -4675,7 +5240,7 @@ public sealed class ToastService(TimeProvider time)
 
 ================================================================================
 FILE: src/MyAdventure.Shared/ViewModels/BusinessViewModel.cs
-SIZE: 8.76 KB
+SIZE: 8.54 KB
 ================================================================================
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -4832,7 +5397,7 @@ public sealed partial class BusinessViewModel(
         CanAfford = cash >= model.NextCost;
         CanAffordManager = !model.HasManager && cash >= managerCost;
 
-        CycleTimeText = FormatTime(model.CycleTimeSeconds);
+        CycleTimeText = NumberFormatter.FormatDuration(model.CycleTimeSeconds);
         RevenuePerSecondText = IsOwned ? $"${NumberFormatter.Format(model.RevenuePerSecond * earningsBonus)}/s" : "—";
 
         AffordableCount = model.AffordableCount(cash);
@@ -4885,20 +5450,12 @@ public sealed partial class BusinessViewModel(
         feedback.Play(FeedbackCue.Denied);
         toasts.Show(message);
     }
-
-    private static string FormatTime(double seconds) => seconds switch
-    {
-        < 1 => $"{seconds * 1000:F0}ms",
-        < 60 => $"{seconds:F1}s",
-        < 3600 => $"{seconds / 60:F1}m",
-        _ => $"{seconds / 3600:F1}h",
-    };
 }
 
 
 ================================================================================
 FILE: src/MyAdventure.Shared/ViewModels/GameViewModel.cs
-SIZE: 10.28 KB
+SIZE: 12.52 KB
 ================================================================================
 
 using System.Collections.ObjectModel;
@@ -4920,6 +5477,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     private const int TicksPerAutosave = 300;
 
     private readonly GameEngine _engine;
+    private readonly AutoPlayer _auto;
+    private readonly IKeepAwake _keepAwake;
     private readonly ISettingsRepository _settings;
     private readonly IFeedbackService _feedback;
     private readonly ILogger<GameViewModel> _logger;
@@ -4931,6 +5490,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
 
     public GameViewModel(
         GameEngine engine,
+        AutoPlayer auto,
+        IKeepAwake keepAwake,
         ToastService toasts,
         ISettingsRepository settings,
         IFeedbackService feedback,
@@ -4938,6 +5499,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
         TimeProvider time)
     {
         _engine = engine;
+        _auto = auto;
+        _keepAwake = keepAwake;
         _settings = settings;
         _feedback = feedback;
         _logger = logger;
@@ -4966,6 +5529,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     public bool IsTransferOpen { get; private set => SetProperty(ref field, value); }
     public bool IsExportMode { get; private set => SetProperty(ref field, value); }
     public string TransferText { get; set => SetProperty(ref field, value); } = "";
+    public bool IsAutoPlaying { get; private set => SetProperty(ref field, value); }
+    public string AutoStatusText { get; private set => SetProperty(ref field, value); } = "";
 
     public bool SoundEnabled
     {
@@ -5000,6 +5565,7 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
         _lastTick = now;
 
         _engine.Tick(delta);
+        if (_auto.Update() is { } step) ApplyAutoStep(step);
         RefreshAll();
         Toasts.CleanupExpired();
 
@@ -5139,6 +5705,29 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
     }
 
     [RelayCommand]
+    private void ToggleAuto()
+    {
+        if (_auto.IsEnabled) _auto.Disable();
+        else _auto.Enable();
+
+        var enabled = _auto.IsEnabled;
+        IsAutoPlaying = enabled;
+        _keepAwake.SetActive(enabled);
+        _feedback.Play(FeedbackCue.Tap);
+
+        if (enabled)
+        {
+            AutoStatusText = "Thinking…";
+            Toasts.Show("Auto play on: buying, running and prestiging for you.");
+        }
+        else
+        {
+            AutoStatusText = "";
+            Toasts.Show("Auto play off.");
+        }
+    }
+
+    [RelayCommand]
     private Task ToggleSoundAsync()
     {
         SoundEnabled = !SoundEnabled;
@@ -5194,6 +5783,43 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
         Toasts.Show(message);
     }
 
+    private void ApplyAutoStep(AutoPlayStep step)
+    {
+        if (step.Prestiged)
+        {
+            RebuildBusinesses();
+            _ = SaveAsync();
+            _feedback.Play(FeedbackCue.Prestige);
+            Toasts.Show($"Auto prestige! Gained {NumberFormatter.Format(step.PrestigeAngels)} angels.");
+        }
+        else if (step.ManagerHired)
+        {
+            _feedback.Play(FeedbackCue.Manager);
+        }
+        else if (step.MilestoneReached)
+        {
+            _feedback.Play(FeedbackCue.Milestone);
+        }
+
+        AutoStatusText = DescribeGoal(step);
+    }
+
+    private string DescribeGoal(AutoPlayStep step)
+    {
+        if (step.Goal is not { } goal) return "Waiting for income";
+        if (_engine.Businesses.FirstOrDefault(b => b.Id == goal.BusinessId) is not { } business) return "Waiting for income";
+
+        var what = (goal.Count, goal.HireManager) switch
+        {
+            ( > 0, true) => $"{goal.Count} {business.Name} + manager",
+            ( > 0, false) => $"{goal.Count} {business.Name}",
+            _ => $"{business.Name} manager",
+        };
+
+        var when = step.GoalEtaSeconds <= 0 ? "now" : $"in {NumberFormatter.FormatDuration(step.GoalEtaSeconds)}";
+        return $"Next: {what} (${NumberFormatter.Format(goal.Cost)}) {when}";
+    }
+
     private void RefreshAll()
     {
         CashText = $"${NumberFormatter.Format(_engine.Cash)}";
@@ -5229,7 +5855,7 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
 
 ================================================================================
 FILE: src/MyAdventure.Shared/Views/MainView.axaml
-SIZE: 22.79 KB
+SIZE: 27.23 KB
 ================================================================================
 
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -5307,6 +5933,15 @@ SIZE: 22.79 KB
             <Setter Property="Padding" Value="16,6" />
             <Setter Property="CornerRadius" Value="6" />
         </Style>
+        <Style Selector="Button.auto">
+            <Setter Property="Background" Value="#37474F" />
+        </Style>
+        <Style Selector="Button.auto.active">
+            <Setter Property="Background" Value="#2E7D32" />
+        </Style>
+        <Style Selector="TextBlock.autoStatus">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
 
         <ContainerQuery Name="root" Query="max-width:760">
             <Style Selector=":is(Control).wideOnly">
@@ -5352,6 +5987,18 @@ SIZE: 22.79 KB
             <Style Selector="Button.tool">
                 <Setter Property="FontSize" Value="11" />
                 <Setter Property="Padding" Value="10,4" />
+            </Style>
+            <Style Selector="Border.controls Button.tool">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="MinWidth" Value="44" />
+                <Setter Property="MinHeight" Value="40" />
+            </Style>
+            <Style Selector="Border.controls TextBlock.label">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.autoStatus">
+                <Setter Property="FontSize" Value="10" />
             </Style>
         </ContainerQuery>
     </UserControl.Styles>
@@ -5406,23 +6053,67 @@ SIZE: 22.79 KB
                 </Viewbox>
             </Border>
 
-            <Border DockPanel.Dock="Bottom" Classes="bar" Margin="0,8,0,0">
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                    <Button Classes="tool" Command="{Binding ExportCommand}" Background="#00897B" Content="📤 EXPORT" />
-                    <Button Classes="tool" Command="{Binding StartImportCommand}" Background="#5C6BC0" Content="📥 IMPORT" />
-                    <Button Classes="tool" Command="{Binding ToggleSoundCommand}" Background="#37474F">
-                        <Panel>
-                            <TextBlock Text="🔊 SOUND" IsVisible="{Binding SoundEnabled}" />
-                            <TextBlock Text="🔇 MUTED" IsVisible="{Binding !SoundEnabled}" />
-                        </Panel>
-                    </Button>
-                    <Button Classes="tool" Command="{Binding ToggleHapticsCommand}" Background="#37474F"
-                            IsVisible="{Binding HapticsSupported}">
-                        <Panel>
-                            <TextBlock Text="📳 HAPTICS" IsVisible="{Binding HapticsEnabled}" />
-                            <TextBlock Text="📴 HAPTICS" IsVisible="{Binding !HapticsEnabled}" />
-                        </Panel>
-                    </Button>
+            <Border DockPanel.Dock="Bottom" Classes="bar controls" Margin="0,8,0,0">
+                <StackPanel Spacing="4">
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="6">
+                        <Button Classes="tool auto" Classes.active="{Binding IsAutoPlaying}" Command="{Binding ToggleAutoCommand}"
+                                ToolTip.Tip="Auto play: buys, runs and prestiges for you" AutomationProperties.Name="Auto play">
+                            <Panel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsAutoPlaying}">
+                                    <TextBlock Text="🤖" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="AUTO" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsAutoPlaying}">
+                                    <TextBlock Text="🤖" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="AUTO ON" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                        <Button Classes="tool" Command="{Binding ExportCommand}" Background="#00897B"
+                                ToolTip.Tip="Export progress" AutomationProperties.Name="Export progress">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="📤" VerticalAlignment="Center" />
+                                <TextBlock Classes="label" Text="EXPORT" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Command="{Binding StartImportCommand}" Background="#5C6BC0"
+                                ToolTip.Tip="Import progress" AutomationProperties.Name="Import progress">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="📥" VerticalAlignment="Center" />
+                                <TextBlock Classes="label" Text="IMPORT" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Command="{Binding ToggleSoundCommand}" Background="#37474F"
+                                ToolTip.Tip="Sound" AutomationProperties.Name="Sound">
+                            <Panel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding SoundEnabled}">
+                                    <TextBlock Text="🔊" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="SOUND" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !SoundEnabled}">
+                                    <TextBlock Text="🔇" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="MUTED" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                        <Button Classes="tool" Command="{Binding ToggleHapticsCommand}" Background="#37474F"
+                                IsVisible="{Binding HapticsSupported}"
+                                ToolTip.Tip="Haptics" AutomationProperties.Name="Haptics">
+                            <Panel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HapticsEnabled}">
+                                    <TextBlock Text="📳" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="HAPTICS" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !HapticsEnabled}">
+                                    <TextBlock Text="📴" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="HAPTICS OFF" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock Classes="autoStatus" Text="{Binding AutoStatusText}" IsVisible="{Binding IsAutoPlaying}"
+                               Foreground="#A5D6A7" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
             </Border>
 
@@ -5763,8 +6454,206 @@ SIZE: .73 KB
 
 
 ================================================================================
+FILE: tests/MyAdventure.Core.Tests/AutoPlayerTests.cs
+SIZE: 5.35 KB
+================================================================================
+
+using Microsoft.Extensions.Logging.Abstractions;
+using MyAdventure.Core.Entities;
+using MyAdventure.Core.Numerics;
+using MyAdventure.Core.Services;
+using Shouldly;
+
+namespace MyAdventure.Core.Tests;
+
+public class AutoPlayerTests : IAsyncLifetime
+{
+    private readonly ManualTimeProvider _clock = new();
+    private readonly GameEngine _engine;
+    private readonly AutoPlayer _auto;
+
+    public AutoPlayerTests()
+    {
+        _engine = new GameEngine(new InMemoryGameStateRepository(), NullLogger<GameEngine>.Instance, _clock);
+        _auto = new AutoPlayer(_engine, NullLogger<AutoPlayer>.Instance, _clock);
+    }
+
+    public async ValueTask InitializeAsync() => await _engine.LoadAsync(TestContext.Current.CancellationToken);
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private Business Lemonade => _engine.Businesses.First(b => b.Id == "lemonade");
+
+    [Fact]
+    public void Update_WhenDisabled_DoesNothing()
+    {
+        _auto.Update().ShouldBeNull();
+
+        Lemonade.Owned.ShouldBe(0);
+        _engine.Cash.ShouldBe(new BigDouble(5));
+    }
+
+    [Fact]
+    public void EnableAndDisable_ReportStateChangesOnce()
+    {
+        _auto.Enable().ShouldBeTrue();
+        _auto.Enable().ShouldBeFalse();
+        _auto.IsEnabled.ShouldBeTrue();
+
+        _auto.Disable().ShouldBeTrue();
+        _auto.Disable().ShouldBeFalse();
+        _auto.IsEnabled.ShouldBeFalse();
+        _auto.LastStep.ShouldBeNull();
+    }
+
+    [Fact]
+    public void FirstUpdate_OnFreshGame_BuysAndRunsTheFirstLemonadeStand()
+    {
+        _auto.Enable();
+
+        var step = _auto.Update();
+
+        step.ShouldNotBeNull();
+        step.BusinessId.ShouldBe("lemonade");
+        step.Bought.ShouldBe(1);
+        step.Started.ShouldBe(1);
+        Lemonade.Owned.ShouldBe(1);
+        Lemonade.IsRunning.ShouldBeTrue();
+        _engine.Cash.ToDouble().ShouldBe(1.0, tolerance: 1e-9);
+    }
+
+    [Fact]
+    public void Update_IsThrottledToTheStepInterval()
+    {
+        _auto.Enable();
+        _auto.Update().ShouldNotBeNull();
+
+        _clock.Advance(AutoPlayer.StepInterval - TimeSpan.FromMilliseconds(1));
+        _auto.Update().ShouldBeNull();
+
+        _clock.Advance(TimeSpan.FromMilliseconds(1));
+        _auto.Update().ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Update_ReportsTheNextGoalWithAnEta()
+    {
+        _auto.Enable();
+
+        var step = _auto.Update();
+
+        step.ShouldNotBeNull();
+        step.Goal.ShouldNotBeNull();
+        step.Goal.Cost.Sign.ShouldBeGreaterThan(0);
+        double.IsFinite(step.GoalEtaSeconds).ShouldBeTrue();
+        step.GoalEtaSeconds.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void Step_RestartsIdleUnmanagedBusinesses()
+    {
+        _engine.Cash = new BigDouble(4);
+        _engine.BuyBusiness("lemonade");
+        Lemonade.IsRunning = false;
+        _engine.Cash = BigDouble.Zero;
+
+        var step = _auto.Step();
+
+        step.Started.ShouldBe(1);
+        step.Purchased.ShouldBeFalse();
+        Lemonade.IsRunning.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Step_WhenPrestigeDoublesIncome_Prestiges()
+    {
+        _engine.LifetimeEarnings = new BigDouble(1e16);
+
+        var step = _auto.Step();
+
+        step.Prestiged.ShouldBeTrue();
+        step.PrestigeAngels.Sign.ShouldBeGreaterThan(0);
+        _engine.PrestigeCount.ShouldBe(1);
+        _engine.Businesses.All(b => b.Owned == 0).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Step_WhenPrestigeIsWorthLittle_KeepsBuilding()
+    {
+        _engine.AngelInvestors = new BigDouble(1000);
+        _engine.LifetimeEarnings = new BigDouble(4.6e15);
+
+        _engine.PotentialAngels.ShouldBeGreaterThanOrEqualTo(BigDouble.One);
+        AutoPlayStrategy.ShouldPrestige(_engine).ShouldBeFalse();
+
+        var step = _auto.Step();
+
+        step.Prestiged.ShouldBeFalse();
+        _engine.PrestigeCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Step_CrossingAMilestone_IsReported()
+    {
+        _engine.Cash = new BigDouble(1.0, 30);
+        Lemonade.Owned = 24;
+        Lemonade.HasManager = true;
+
+        var step = _auto.Step();
+
+        step.Purchased.ShouldBeTrue();
+        step.BusinessId.ShouldBe("lemonade");
+        step.MilestoneReached.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Step_NeverOverdraws()
+    {
+        _auto.Enable();
+        for (var i = 0; i < 2_000; i++)
+        {
+            _clock.Advance(AutoPlayer.StepInterval);
+            _engine.Tick(AutoPlayer.StepInterval.TotalSeconds);
+            _auto.Update();
+            _engine.Cash.Sign.ShouldBeGreaterThanOrEqualTo(0);
+        }
+    }
+
+    [Fact]
+    public void PlayingLive_ForTwoMinutes_HiresAManagerAndGrowsIncome()
+    {
+        _auto.Enable();
+        var frame = TimeSpan.FromMilliseconds(50);
+
+        for (var elapsed = TimeSpan.Zero; elapsed < TimeSpan.FromMinutes(2); elapsed += frame)
+        {
+            _clock.Advance(frame);
+            _engine.Tick(frame.TotalSeconds);
+            _auto.Update();
+        }
+
+        _engine.Businesses.Any(b => b.HasManager).ShouldBeTrue();
+        _engine.Businesses.Count(b => b.Owned > 0).ShouldBeGreaterThan(1);
+        _engine.LifetimeEarnings.ShouldBeGreaterThan(new BigDouble(1_000));
+    }
+
+    [Fact]
+    public void Strategy_AndAutoPlayer_PickTheSameMove()
+    {
+        _engine.Cash = new BigDouble(1.0, 6);
+        var plan = AutoPlayStrategy.Assess(_engine).Plan;
+        plan.ShouldNotBeNull();
+
+        var step = _auto.Step();
+
+        step.BusinessId.ShouldBe(plan.BusinessId);
+    }
+}
+
+
+================================================================================
 FILE: tests/MyAdventure.Core.Tests/Balance/BalanceBot.cs
-SIZE: 8.77 KB
+SIZE: 4.73 KB
 ================================================================================
 
 using Microsoft.Extensions.Logging.Abstractions;
@@ -5786,7 +6675,6 @@ public sealed record BalanceReport(
 
 public sealed class BalanceBot
 {
-    private const double ClickIntervalSeconds = 1.0;
     private const double MinimumJumpSeconds = 1.01;
     private readonly GameEngine _engine;
     private readonly double _prestigeAtIncomeMultiplier;
@@ -5832,8 +6720,7 @@ public sealed class BalanceBot
                 _samples.Add((_now, Log10(_engine.IncomePerSecond)));
             }
 
-            if (_prestigeAtIncomeMultiplier > 0 && _engine.PotentialAngels >= BigDouble.One &&
-                _engine.PrestigeIncomeMultiplier >= new BigDouble(_prestigeAtIncomeMultiplier))
+            if (AutoPlayStrategy.ShouldPrestige(_engine, _prestigeAtIncomeMultiplier))
             {
                 var (_, ok) = _engine.Prestige();
                 if (ok)
@@ -5845,20 +6732,18 @@ public sealed class BalanceBot
                 }
             }
 
-            var managed = _engine.Businesses.Any(b => b.HasManager);
-            var income = managed ? _engine.IncomePerSecond : ClickIncome(_engine.Businesses);
-            var choice = Choose(income, managed);
+            var (managed, income, choice) = AutoPlayStrategy.Assess(_engine);
 
             if (!managed)
             {
-                if (choice is not null && _engine.Cash >= choice.Value.Cost)
+                if (choice is not null && _engine.Cash >= choice.Cost)
                 {
-                    Execute(choice.Value);
+                    Execute(choice);
                     continue;
                 }
                 foreach (var b in _engine.Businesses) _engine.StartBusiness(b.Id);
-                _engine.Tick(ClickIntervalSeconds);
-                _now += ClickIntervalSeconds;
+                _engine.Tick(AutoPlayStrategy.ClickIntervalSeconds);
+                _now += AutoPlayStrategy.ClickIntervalSeconds;
                 continue;
             }
 
@@ -5868,7 +6753,7 @@ public sealed class BalanceBot
                 break;
             }
 
-            var cost = choice.Value.Cost;
+            var cost = choice.Cost;
             if (_engine.Cash < cost)
             {
                 var wait = ((cost - _engine.Cash) / income).ToDouble();
@@ -5880,7 +6765,7 @@ public sealed class BalanceBot
                 Advance(Math.Max(wait * 1.000001, MinimumJumpSeconds));
                 if (_engine.Cash < cost) continue;
             }
-            Execute(choice.Value);
+            Execute(choice);
         }
 
         while (samples.Count > 0 && samples.Peek() <= _now)
@@ -5899,90 +6784,9 @@ public sealed class BalanceBot
         _now += seconds;
     }
 
-    private void Execute((BigDouble Cost, double Score, string Id, long Count, bool Manager) choice)
+    private void Execute(AutoPlayPlan choice)
     {
-        if (choice.Count > 0 && _engine.BuyMultiple(choice.Id, choice.Count) < choice.Count) return;
-        if (choice.Manager && _engine.BuyManager(choice.Id)) _firstManager ??= _now;
-    }
-
-    private (BigDouble Cost, double Score, string Id, long Count, bool Manager)? Choose(BigDouble income, bool managed)
-    {
-        var businesses = _engine.Businesses;
-        var bonus = _engine.AngelBonus;
-        var minOwned = _engine.MinOwnedAcrossBusinesses;
-        var cross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(minOwned);
-        var baseSum = BigDouble.Zero;
-        foreach (var b in businesses)
-            baseSum += managed ? (b.HasManager && b.Owned > 0 ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
-
-        (BigDouble Cost, double Score, string Id, long Count, bool Manager)? best = null;
-        var cash = _engine.Cash;
-
-        foreach (var b in businesses)
-        {
-            foreach (var target in Targets(b, minOwned))
-            {
-                var count = target - b.Owned;
-                if (count <= 0) continue;
-                var cost = b.CostOf(count);
-                var after = b with { Owned = target };
-                var newMin = businesses.Min(x => x.Id == b.Id ? target : x.Owned);
-                var newCross = CrossBusinessSpeedBonus.CalculateSpeedMultiplier(newMin);
-                var withManager = managed && !b.HasManager;
-                if (withManager) cost += GameBalance.ManagerCost(b);
-                var before = managed ? (b.HasManager ? b.RevenuePerSecond : BigDouble.Zero) : ClickRate(b);
-                var gained = managed ? after.RevenuePerSecond : ClickRate(after);
-                var newIncome = (baseSum - before + gained) * newCross * bonus;
-                Consider(ref best, cost, newIncome - income, income, cash, b.Id, count, withManager);
-            }
-
-            if (!b.HasManager && b.Owned > 0)
-            {
-                var gain = (managed ? b.RevenuePerSecond : b.RevenuePerSecond - ClickRate(b)) * cross * bonus;
-                Consider(ref best, GameBalance.ManagerCost(b), gain, income, cash, b.Id, 0, true);
-            }
-        }
-        return best;
-    }
-
-    private static void Consider(ref (BigDouble Cost, double Score, string Id, long Count, bool Manager)? best,
-        BigDouble cost, BigDouble gain, BigDouble income, BigDouble cash, string id, long count, bool manager)
-    {
-        if (gain.Sign <= 0) return;
-        var payback = (cost / gain).ToDouble();
-        var wait = cash >= cost ? 0.0 : income.Sign > 0 ? ((cost - cash) / income).ToDouble() : double.PositiveInfinity;
-        var score = wait + payback;
-        if (!double.IsFinite(score)) return;
-        if (best is null || score < best.Value.Score) best = (cost, score, id, count, manager);
-    }
-
-    private static IEnumerable<long> Targets(Business b, long minOwned)
-    {
-        var owned = b.Owned;
-        var doubling = Math.Max(1L, (long)Math.Round(Math.Log(2.0) / Math.Log(b.CostMultiplier)));
-        yield return owned < 25 ? owned + 1 : owned + doubling;
-        var rev = Milestone.NextMilestone(owned);
-        if (rev is not null) yield return rev.Threshold;
-        var spd = SpeedMilestone.NextSpeedMilestone(owned);
-        if (spd is not null) yield return spd.Threshold;
-        if (owned == minOwned)
-        {
-            var cross = CrossBusinessSpeedBonus.NextThreshold(minOwned);
-            if (cross is not null) yield return cross.Value;
-        }
-    }
-
-    private static BigDouble ClickRate(Business b)
-    {
-        if (b.Owned <= 0) return BigDouble.Zero;
-        return b.Revenue / new BigDouble(Math.Max(b.CycleTimeSeconds, ClickIntervalSeconds));
-    }
-
-    private static BigDouble ClickIncome(IReadOnlyList<Business> businesses)
-    {
-        var total = BigDouble.Zero;
-        foreach (var b in businesses) total += ClickRate(b);
-        return total;
+        if (AutoPlayStrategy.Apply(_engine, choice).ManagerHired) _firstManager ??= _now;
     }
 
     private static double Log10(BigDouble value) => value.Sign > 0 ? value.Log10() : double.NegativeInfinity;
@@ -10344,6 +11148,174 @@ public class FeedbackServiceTests
 
 
 ================================================================================
+FILE: tests/MyAdventure.UI.Tests/GameViewModelAutoPlayTests.cs
+SIZE: 5.22 KB
+================================================================================
+
+using Microsoft.Extensions.Logging.Abstractions;
+using MyAdventure.Core.Numerics;
+using MyAdventure.Core.Services;
+using MyAdventure.Shared.Feedback;
+using MyAdventure.Shared.Services;
+using MyAdventure.Shared.ViewModels;
+using NSubstitute;
+using Shouldly;
+
+namespace MyAdventure.UI.Tests;
+
+public class GameViewModelAutoPlayTests : IAsyncLifetime
+{
+    private readonly ManualTimeProvider _clock = new();
+    private readonly InMemoryGameStateRepository _repository = new();
+    private readonly IFeedbackService _feedback = Substitute.For<IFeedbackService>();
+    private readonly IKeepAwake _keepAwake = Substitute.For<IKeepAwake>();
+    private readonly ToastService _toasts;
+    private readonly GameEngine _engine;
+    private readonly AutoPlayer _auto;
+    private readonly GameViewModel _vm;
+
+    public GameViewModelAutoPlayTests()
+    {
+        _toasts = new ToastService(_clock);
+        _engine = Ui.CreateEngine(_clock, _repository);
+        _auto = new AutoPlayer(_engine, NullLogger<AutoPlayer>.Instance, _clock);
+        _vm = Ui.CreateGame(_engine, _clock, _toasts, _feedback, auto: _auto, keepAwake: _keepAwake);
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await _vm.InitializeAsync();
+        _feedback.ClearReceivedCalls();
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private void Frame(TimeSpan? by = null)
+    {
+        _clock.Advance(by ?? AutoPlayer.StepInterval);
+        _vm.OnTick();
+    }
+
+    [Fact]
+    public void ToggleAuto_TurnsOnAndKeepsTheDeviceAwake()
+    {
+        _vm.ToggleAutoCommand.Execute(null);
+
+        _vm.IsAutoPlaying.ShouldBeTrue();
+        _auto.IsEnabled.ShouldBeTrue();
+        _vm.AutoStatusText.ShouldNotBeNullOrWhiteSpace();
+        _keepAwake.Received(1).SetActive(true);
+        _feedback.Received(1).Play(FeedbackCue.Tap);
+        _toasts.ActiveToasts.ShouldContain(t => t.Message.StartsWith("Auto play on", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ToggleAuto_Twice_TurnsOffAndReleasesTheDevice()
+    {
+        _vm.ToggleAutoCommand.Execute(null);
+        _vm.ToggleAutoCommand.Execute(null);
+
+        _vm.IsAutoPlaying.ShouldBeFalse();
+        _auto.IsEnabled.ShouldBeFalse();
+        _vm.AutoStatusText.ShouldBeEmpty();
+        _keepAwake.Received(1).SetActive(false);
+    }
+
+    [Fact]
+    public void ToggleAuto_RaisesPropertyChangedForTheButton()
+    {
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        _vm.ToggleAutoCommand.Execute(null);
+
+        changed.ShouldContain(nameof(GameViewModel.IsAutoPlaying));
+        changed.ShouldContain(nameof(GameViewModel.AutoStatusText));
+    }
+
+    [Fact]
+    public void OnTick_WithAutoOn_PlaysTheGameAndDescribesTheNextGoal()
+    {
+        _vm.ToggleAutoCommand.Execute(null);
+
+        Frame();
+
+        _engine.Businesses.First(b => b.Id == "lemonade").Owned.ShouldBe(1);
+        _vm.Businesses.First(b => b.Id == "lemonade").Owned.ShouldBe(1);
+        _vm.AutoStatusText.ShouldStartWith("Next: ");
+        _vm.AutoStatusText.ShouldContain("Lemonade Stand");
+    }
+
+    [Fact]
+    public void OnTick_WithAutoOff_DoesNotPlay()
+    {
+        Frame();
+
+        _engine.Businesses.All(b => b.Owned == 0).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void OnTick_AutoPurchases_StayQuietUnlessSomethingNotableHappens()
+    {
+        _vm.ToggleAutoCommand.Execute(null);
+        _feedback.ClearReceivedCalls();
+
+        Frame();
+
+        _feedback.DidNotReceive().Play(FeedbackCue.Purchase);
+        _feedback.DidNotReceive().Play(FeedbackCue.Tap);
+    }
+
+    [Fact]
+    public void OnTick_AutoHiringAManager_PlaysManagerCue()
+    {
+        _engine.Cash = new BigDouble(1.0, 6);
+        _engine.BuyMultiple("lemonade", 24);
+        _vm.ToggleAutoCommand.Execute(null);
+        _feedback.ClearReceivedCalls();
+
+        for (var i = 0; i < 40 && !_engine.Businesses.Any(b => b.HasManager); i++) Frame();
+
+        _engine.Businesses.Any(b => b.HasManager).ShouldBeTrue();
+        _feedback.Received().Play(FeedbackCue.Manager);
+    }
+
+    [Fact]
+    public void OnTick_AutoPrestige_RebuildsCardsSavesAndCelebrates()
+    {
+        _engine.LifetimeEarnings = new BigDouble(1e16);
+        _engine.Cash = new BigDouble(1.0, 9);
+        _engine.BuyMultiple("lemonade", 30);
+        _vm.ToggleAutoCommand.Execute(null);
+        var cardsBefore = _vm.Businesses.ToList();
+        var savesBefore = _repository.Saved.Count;
+
+        Frame();
+
+        _engine.PrestigeCount.ShouldBe(1);
+        _vm.PrestigeCount.ShouldBe(1);
+        _vm.Businesses.Count.ShouldBe(6);
+        _vm.Businesses.ShouldAllBe(card => !cardsBefore.Contains(card));
+        _vm.Businesses.Select(card => card.Model).ToList().ShouldBe(_engine.Businesses.ToList());
+        _repository.Saved.Count.ShouldBeGreaterThan(savesBefore);
+        _feedback.Received(1).Play(FeedbackCue.Prestige);
+        _toasts.ActiveToasts.ShouldContain(t => t.Message.StartsWith("Auto prestige!", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ManualPlay_StillWorksWhileAutoIsOn()
+    {
+        _engine.Cash = new BigDouble(100);
+        _vm.ToggleAutoCommand.Execute(null);
+
+        _vm.Businesses.First(b => b.Id == "newspaper").BuyBusinessCommand.Execute(null);
+
+        _engine.Businesses.First(b => b.Id == "newspaper").Owned.ShouldBe(1);
+    }
+}
+
+
+================================================================================
 FILE: tests/MyAdventure.UI.Tests/GameViewModelLifecycleTests.cs
 SIZE: 5.67 KB
 ================================================================================
@@ -10965,7 +11937,7 @@ public class ToneSynthesizerTests
 
 ================================================================================
 FILE: tests/MyAdventure.UI.Tests/Ui.cs
-SIZE: 1.39 KB
+SIZE: 1.59 KB
 ================================================================================
 
 using Microsoft.Extensions.Logging.Abstractions;
@@ -10989,11 +11961,15 @@ internal static class Ui
         TimeProvider? time = null,
         ToastService? toasts = null,
         IFeedbackService? feedback = null,
-        ISettingsRepository? settings = null)
+        ISettingsRepository? settings = null,
+        AutoPlayer? auto = null,
+        IKeepAwake? keepAwake = null)
     {
         var clock = time ?? TimeProvider.System;
         return new GameViewModel(
             engine,
+            auto ?? new AutoPlayer(engine, NullLogger<AutoPlayer>.Instance, clock),
+            keepAwake ?? new NoKeepAwake(),
             toasts ?? new ToastService(clock),
             settings ?? new InMemorySettingsRepository(),
             feedback ?? Substitute.For<IFeedbackService>(),

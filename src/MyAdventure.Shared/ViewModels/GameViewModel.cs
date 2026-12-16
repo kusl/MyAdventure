@@ -351,8 +351,8 @@ public sealed partial class GameViewModel : ObservableObject, ILifecycleAware
 
         var what = (goal.Count, goal.HireManager) switch
         {
-            (> 0, true) => $"{goal.Count} {business.Name} + manager",
-            (> 0, false) => $"{goal.Count} {business.Name}",
+            ( > 0, true) => $"{goal.Count} {business.Name} + manager",
+            ( > 0, false) => $"{goal.Count} {business.Name}",
             _ => $"{business.Name} manager",
         };
 
