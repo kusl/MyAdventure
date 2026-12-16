@@ -1,4 +1,4 @@
-kushal@fedora:~/src/bash/adb/oneplus$ cd /home/kushal/src/dotnet/MyAdventure; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated; time dotnet list package --outdated --framework net11.0 --highest-minor; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
+kushal@fedora:~/src/bash/adb/oneplus$ cd /home/kushal/src/dotnet/MyAdventure; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
 
 Skipping NuGet package signature verification.
 Updated advertising manifest microsoft.net.workloads.
@@ -77,263 +77,210 @@ Garbage collecting for SDK feature band(s) 10.0.100 11.0.100...
 
 Successfully updated workload(s): android.
 
-Build started 12/16/2026 1:38:02 PM.
+Build started 12/16/2026 1:39:31 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.18
-Build started 12/16/2026 1:38:02 PM.
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.02
-Build started 12/16/2026 1:38:02 PM.
+Time Elapsed 00:00:00.01
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.07
-Build started 12/16/2026 1:38:03 PM.
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.03
-Build started 12/16/2026 1:38:03 PM.
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.06
-Build started 12/16/2026 1:38:03 PM.
+Time Elapsed 00:00:00.05
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.04
-Build started 12/16/2026 1:38:03 PM.
+Time Elapsed 00:00:00.03
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.06
-Build started 12/16/2026 1:38:03 PM.
+Time Elapsed 00:00:00.05
+Build started 12/16/2026 1:39:32 PM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.09
+Time Elapsed 00:00:00.08
 Installing workloads: 
 
 
-real	0m1.639s
-user	0m1.317s
-sys	0m0.282s
+real	0m1.560s
+user	0m1.205s
+sys	0m0.281s
 
-Build succeeded in 0.3s
+Build succeeded in 0.1s
 
-real	0m0.459s
-user	0m0.096s
-sys	0m0.033s
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
+real	0m0.247s
+user	0m0.091s
+sys	0m0.038s
+Restore complete (0.2s)
 
-Restore failed with 6 error(s) in 0.7s
+Build succeeded in 0.2s
 
-real	0m0.830s
-user	0m0.120s
-sys	0m0.037s
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
+real	0m0.373s
+user	0m0.114s
+sys	0m0.032s
+Restore complete (0.1s)
+  MyAdventure.Core net11.0 succeeded (0.1s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
+  MyAdventure.Infrastructure net11.0 succeeded (0.1s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
+  MyAdventure.Core.Tests net11.0 succeeded (0.2s) → tests/MyAdventure.Core.Tests/bin/Debug/net11.0/MyAdventure.Core.Tests.dll
+  MyAdventure.Integration.Tests net11.0 succeeded (0.2s) → tests/MyAdventure.Integration.Tests/bin/Debug/net11.0/MyAdventure.Integration.Tests.dll
+  MyAdventure.Shared net11.0 succeeded (0.8s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
+  MyAdventure.Desktop net11.0 succeeded (0.1s) → src/MyAdventure.Desktop/bin/Debug/net11.0/MyAdventure.Desktop.dll
+  MyAdventure.UI.Tests net11.0 succeeded (0.2s) → tests/MyAdventure.UI.Tests/bin/Debug/net11.0/MyAdventure.UI.Tests.dll
+  MyAdventure.Core net11.0 succeeded (0.0s) → src/MyAdventure.Core/bin/Debug/net11.0/MyAdventure.Core.dll
+  MyAdventure.Infrastructure net11.0 succeeded (0.0s) → src/MyAdventure.Infrastructure/bin/Debug/net11.0/MyAdventure.Infrastructure.dll
+  MyAdventure.Shared net11.0 succeeded (0.0s) → src/MyAdventure.Shared/bin/Debug/net11.0/MyAdventure.Shared.dll
+  MyAdventure.Android net11.0-android succeeded (12.8s) → src/MyAdventure.Android/bin/Debug/net11.0-android/MyAdventure.Android.dll
 
-Restore failed with 6 error(s) in 0.2s
+Build succeeded in 14.2s
 
-real	0m0.340s
-user	0m0.115s
-sys	0m0.037s
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-Build failed with exit code: 1.
+real	0m14.314s
+user	0m0.428s
+sys	0m0.062s
+  /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj                 Restore (0.4s)
+Unable to run this project because multiple devices are available. Please specify which device to use by passing the --device argument with one of the following values:
 
-real	0m0.364s
-user	0m0.117s
-sys	0m0.043s
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
+real	0m1.629s
+user	0m1.505s
+sys	0m0.258s
+Restore complete (0.1s)
 
-Restore failed with 6 error(s) in 0.3s
+Build succeeded in 0.1s
+Project 'MyAdventure.Android' has the following package references
+   [net11.0-android]: 
+   Top-level Package                    Requested    Resolved
+   > Avalonia.Android                   12.2.2       12.2.2  
+   > Avalonia.Fonts.Inter               12.2.2       12.2.2  
+   > Microsoft.NET.ILLink.Tasks   (A)   [11.0.0, )   11.0.0  
 
-real	0m0.371s
-user	0m0.101s
-sys	0m0.029s
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
+Project 'MyAdventure.Core' has the following package references
+   [net11.0]: 
+   Top-level Package                   Requested   Resolved
+   > Microsoft.Extensions.Logging      11.0.1      11.0.1  
 
-Restore failed with 6 error(s) in 0.3s
+Project 'MyAdventure.Desktop' has the following package references
+   [net11.0]: 
+   Top-level Package           Requested   Resolved
+   > Avalonia.Desktop          12.2.2      12.2.2  
+   > Avalonia.Fonts.Inter      12.2.2      12.2.2  
 
-real	0m0.385s
-user	0m0.105s
-sys	0m0.029s
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Shared/MyAdventure.Shared.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Infrastructure/MyAdventure.Infrastructure.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Desktop/MyAdventure.Desktop.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.UI.Tests/MyAdventure.UI.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/tests/MyAdventure.Integration.Tests/MyAdventure.Integration.Tests.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
-    /home/kushal/src/dotnet/MyAdventure/src/MyAdventure.Android/MyAdventure.Android.csproj : error NU1102: 
-      Unable to find package OpenTelemetry.Instrumentation.Runtime with version (>= 1.22.0)
-        - Found 37 version(s) in nuget.org [ Nearest version: 1.21.0 ]
-        - Found 0 version(s) in /usr/lib64/dotnet/library-packs
+Project 'MyAdventure.Infrastructure' has the following package references
+   [net11.0]: 
+   Top-level Package                                              Requested   Resolved
+   > Microsoft.EntityFrameworkCore.Sqlite                         11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration                           11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Binder                    11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.EnvironmentVariables      11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Json                      11.0.1      11.0.1  
+   > Microsoft.Extensions.DependencyInjection                     11.0.1      11.0.1  
+   > Microsoft.Extensions.Logging                                 11.0.1      11.0.1  
+   > OpenTelemetry                                                1.21.0      1.21.0  
+   > OpenTelemetry.Exporter.Console                               1.21.0      1.21.0  
+   > OpenTelemetry.Exporter.OpenTelemetryProtocol                 1.21.0      1.21.0  
+   > OpenTelemetry.Extensions.Hosting                             1.21.0      1.21.0  
+   > OpenTelemetry.Instrumentation.Runtime                        1.21.0      1.21.0  
 
-Restore failed with 6 error(s) in 0.2s
+Project 'MyAdventure.Shared' has the following package references
+   [net11.0]: 
+   Top-level Package                               Requested   Resolved
+   > Avalonia                                      12.2.2      12.2.2  
+   > Avalonia.Themes.Fluent2                       12.2.2      12.2.2  
+   > CommunityToolkit.Mvvm                         8.4.2       8.4.2   
+   > Microsoft.Extensions.DependencyInjection      11.0.1      11.0.1  
+   > Microsoft.Extensions.Logging                  11.0.1      11.0.1  
 
-real	0m0.346s
-user	0m0.093s
-sys	0m0.035s
-Unhandled exception: System.Exception: Restore operation failed.
-   at Microsoft.CodeAnalysis.Tools.CodeFormatter.OpenMSBuildWorkspaceAsync(String solutionOrProjectPath, WorkspaceType workspaceType, Boolean noRestore, Boolean requiresSemantics, String binaryLogPath, Boolean logWorkspaceWarnings, ILogger logger, String targetFramework, CancellationToken cancellationToken)
-   at Microsoft.CodeAnalysis.Tools.CodeFormatter.FormatWorkspaceAsync(FormatOptions formatOptions, ILogger logger, CancellationToken cancellationToken)
-   at Microsoft.CodeAnalysis.Tools.FormatCommandCommon.FormatAsync(FormatOptions formatOptions, ILogger`1 logger, CancellationToken cancellationToken)
-   at Microsoft.CodeAnalysis.Tools.Commands.RootFormatCommand.FormatCommandDefaultHandler.InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
-   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
+Project 'MyAdventure.Core.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > coverlet.MTP         10.1.1      10.1.1  
+   > NSubstitute          6.2.0       6.2.0   
+   > Shouldly             4.3.0       4.3.0   
+   > xunit.v3             4.0.4       4.0.4   
 
-real	0m0.512s
-user	0m0.252s
-sys	0m0.075s
+Project 'MyAdventure.Integration.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > coverlet.MTP         10.1.1      10.1.1  
+   > NSubstitute          6.2.0       6.2.0   
+   > Shouldly             4.3.0       4.3.0   
+   > xunit.v3             4.0.4       4.0.4   
+
+Project 'MyAdventure.UI.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > coverlet.MTP         10.1.1      10.1.1  
+   > NSubstitute          6.2.0       6.2.0   
+   > Shouldly             4.3.0       4.3.0   
+   > xunit.v3             4.0.4       4.0.4   
+
+(A) : Auto-referenced package.
+
+real	0m1.455s
+user	0m1.156s
+sys	0m0.386s
+Restore complete (0.1s)
+
+Build succeeded in 0.2s
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `MyAdventure.Android` has no updates given the current sources.
+The given project `MyAdventure.Core` has no updates given the current sources.
+The given project `MyAdventure.Desktop` has no updates given the current sources.
+Project `MyAdventure.Infrastructure` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package                                   Requested   Resolved   Latest
+   > OpenTelemetry                                     1.21.0      1.21.0     1.22.0
+   > OpenTelemetry.Exporter.Console                    1.21.0      1.21.0     1.22.0
+   > OpenTelemetry.Exporter.OpenTelemetryProtocol      1.21.0      1.21.0     1.22.0
+   > OpenTelemetry.Extensions.Hosting                  1.21.0      1.21.0     1.22.0
+
+The given project `MyAdventure.Shared` has no updates given the current sources.
+The given project `MyAdventure.Core.Tests` has no updates given the current sources.
+The given project `MyAdventure.Integration.Tests` has no updates given the current sources.
+The given project `MyAdventure.UI.Tests` has no updates given the current sources.
+
+real	0m2.245s
+user	0m2.088s
+sys	0m0.449s
+
+real	0m7.313s
+user	0m15.115s
+sys	0m1.039s
 ==============================================
   Generating Clean Project Export
 ==============================================
@@ -460,9 +407,9 @@ Processed: tests/MyAdventure.UI.Tests/Ui.cs
 
 Export Complete: docs/llm/dump.txt
 
-real	0m1.238s
-user	0m0.718s
-sys	0m0.751s
+real	0m1.288s
+user	0m0.726s
+sys	0m0.801s
 .NET SDK:
  Version:           11.0.100
  Commit:            297acf930f
@@ -515,11 +462,11 @@ Learn more:
 Download .NET:
   https://aka.ms/dotnet/download
 
-real	0m0.020s
-user	0m0.012s
-sys	0m0.008s
+real	0m0.018s
+user	0m0.014s
+sys	0m0.005s
 Updating and loading repositories:
-Last metadata expiration check: 0:18:35 ago on 2026-12-16 18:19:34.
+Last metadata expiration check: 0:20:28 ago on 2026-12-16 18:19:34.
 Repositories loaded.
 Installed packages
 Name            : dotnet-sdk-11.0
@@ -546,11 +493,11 @@ Description     : The .NET SDK is a collection of command line applications to
                 : applications and micro-services.
 Vendor          : Fedora Project
 
-real	0m0.717s
-user	0m0.532s
-sys	0m0.237s
+real	0m0.795s
+user	0m0.548s
+sys	0m0.283s
 Updating and loading repositories:
-Last metadata expiration check: 0:18:35 ago on 2026-12-16 18:19:34.
+Last metadata expiration check: 0:20:29 ago on 2026-12-16 18:19:34.
 Repositories loaded.
 Matched fields: name
  dotnet-sdk-10.0.x86_64	.NET 10.0 Software Development Kit
@@ -562,7 +509,7 @@ Matched fields: name
  dotnet-sdk-dbg-10.0.x86_64	Managed debug symbols for the .NET 10.0 Software Development Kit
  dotnet-sdk-dbg-11.0.x86_64	Managed debug symbols for the .NET 11.0 Software Development Kit
 
-real	0m0.714s
-user	0m0.514s
-sys	0m0.252s
+real	0m0.790s
+user	0m0.597s
+sys	0m0.243s
 kushal@fedora:~/src/dotnet/MyAdventure$ 

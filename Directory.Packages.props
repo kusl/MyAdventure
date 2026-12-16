@@ -5,7 +5,8 @@
 
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <DotNetVersion>11.0.1</DotNetVersion>
-    <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
+    <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
+    <OpenTelemetryRuntimeVersion>1.21.0</OpenTelemetryRuntimeVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia - MIT">
@@ -35,7 +36,7 @@
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OpenTelemetryVersion)" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="$(OpenTelemetryVersion)" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="$(OpenTelemetryRuntimeVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Testing - Apache-2.0 / BSD / MIT">
