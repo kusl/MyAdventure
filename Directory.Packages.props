@@ -6,7 +6,7 @@
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <DotNetVersion>11.0.1</DotNetVersion>
     <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
-    <OpenTelemetryRuntimeVersion>1.21.0</OpenTelemetryRuntimeVersion>
+    <OpenTelemetryRuntimeVersion>1.22.0</OpenTelemetryRuntimeVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia - MIT">
